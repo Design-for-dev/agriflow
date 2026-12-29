@@ -247,10 +247,17 @@ export const suggest = (id: string, crop: Crop, what: 'lower' | 'loss') => mut((
 export const undoSuggest = (id: string, crop: Crop) => mut((d) => { const o = d.orders[id], r = o.rejects.find((x) => x.crop === crop)!; if (r.decision) return; r.suggest = undefined; o.toCentre.n?.pop() }, 0)
 export const doubtReject = (id: string, crop: Crop) => mut((d) => { const o = d.orders[id], r = o.rejects.find((x) => x.crop === crop)!; r.decision = 'dispute'; toCentre(d, o, 'n', 'n', `The photos of the ${low(crop)} don’t match. Please check with ${buyerOf(o)}.`) })
 export const addReminder = (id: string, crop: Crop, t: string) => mut((d) => { d.orders[id].rejects.find((x) => x.crop === crop)!.reminder = t })
-export const decideQuestion = (id: string, status: 'keep' | 'change' | 'meera', reason: string) => mut((d) => {
+export const decideQuestion = (id: string, status: 'keep' | 'change' | 'meera', reason: string, n?: number) => mut((d) => {
   const q = d.questions.find((x) => x.id === id)!; q.status = status; q.reason = reason
-  if (q.about === '1031' && status === 'change') { const l = d.loads.find((x) => x.id === 'L10')!; l.weighed = 52 }
-  if (q.farmer === 'Suresh' && status !== 'meera') { const l = d.loads.find((x) => x.order === q.about && x.farm === 'Suresh'); if (l) l.ok = 'yes'; const v = loadVars(d); tellSuresh(d, 'weighed', { ...v, why: reason }); if (l && !allItems(d).some((i) => i.t === 'bot' && i.n === 'bill') && q.about === '1042') { d.chat.queue.push(bot('bill', { ...v, kg: Number(v.g) }, d.day, d.clock)); d.chat.upto = 3 } }
+  if (status === 'meera') return
+  const l = q.about === '1031' ? d.loads.find((x) => x.id === 'L10') : d.loads.find((x) => x.order === q.about && x.farm === q.farmer)
+  if (l) { if (status === 'change' && n) { q.was = good(l); l.weighed = n + l.bad } l.ok = 'yes' }
+  if (q.farmer === 'Suresh') {
+    const v = loadVars(d)
+    if (status === 'keep') tellSuresh(d, 'weighed', { ...v, why: reason })
+    else tellSuresh(d, 'free', {}, { who: 'Farah', free: [`We checked again. The weight is now ${v.g} kg, and you get ${inr(Number(v.a))}.`, `आम्ही पुन्हा तपासले. वजन आता ${v.g} किलो आहे, आणि तुम्हाला ${inr(Number(v.a))} मिळतील.`, `हमने दोबारा जाँचा। वज़न अब ${v.g} किलो है, और आपको ${inr(Number(v.a))} मिलेंगे।`] })
+    if (l && !allItems(d).some((i) => i.t === 'bot' && i.n === 'bill') && q.about === '1042') { d.chat.queue.push(bot('bill', { ...v, kg: Number(v.g) }, d.day, d.clock)); d.chat.upto = 3 }
+  }
 })
 export const replyFarmer = (id: string, text: string, note: string, more: { voice?: boolean; free?: [string, string, string]; late?: boolean } = {}) => mut((d) => {
   (d.replies[id] ??= []).push({ text, day: d.day, at: d.clock, note, voice: more.voice })
