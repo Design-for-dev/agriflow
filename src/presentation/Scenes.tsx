@@ -145,15 +145,15 @@ function Chapter({ s, tall, beat }: SceneProps) {
   )
 }
 /** Problem on the left, the working screen on the right. The same place every time. */
-function Split({ s, tall, cap, captions, video, left, head, foot }: SceneProps & { left: ReactNode; head?: string; foot?: ReactNode }) {
+function Split({ s, tall, beat, cap, captions, video, left, head, foot }: SceneProps & { left: ReactNode; head?: string; foot?: ReactNode }) {
   const phone = CLIPS[s.clip!].phone, big = s.kind === 'story'
   if (tall) return (
     <div className="flex size-full flex-col bg-background">
       <div className="flex h-[374px] flex-col justify-center px-12">{left}</div>
       <div className={cn('flex h-[636px] shrink-0 items-center justify-center bg-stage px-8', phone ? 'gap-10' : 'flex-col gap-5')}>
-        {!phone && head && <p className="px-4 text-center text-[30px] leading-[1.3] font-semibold text-balance">{keep(head)}</p>}
+        {!phone && head && <At on={beat >= 1}><p className="px-4 text-center text-[30px] leading-[1.3] font-semibold text-balance">{keep(head)}</p></At>}
         <Screen clip={s.clip!} video={video} style={phone ? { width: 272, height: 558 } : { width: 640, height: 400 }} className={phone ? 'rounded-[34px] ring-8' : ''} />
-        {phone ? <div className="w-[370px]">{head && <p className="mb-6 text-[33px] leading-snug font-semibold text-balance">{keep(head)}</p>}{captions && <Caption text={cap} className="min-h-[190px] text-[29px] leading-snug" />}</div> : captions && <Caption text={cap} className="min-h-[76px] text-center text-[28px] leading-snug" />}
+        {phone ? <div className="w-[370px]">{head && <At on={beat >= 1}><p className="mb-6 text-[33px] leading-snug font-semibold text-balance">{keep(head)}</p></At>}{captions && <Caption text={cap} className="min-h-[190px] text-[29px] leading-snug" />}</div> : captions && <Caption text={cap} className="min-h-[76px] text-center text-[28px] leading-snug" />}
       </div>
       <div className="flex flex-1 flex-col justify-center px-12">{foot}</div>
     </div>
@@ -162,9 +162,9 @@ function Split({ s, tall, cap, captions, video, left, head, foot }: SceneProps &
     <div className="grid size-full bg-background" style={{ gridTemplateColumns: big ? '500px 1fr' : '640px 1fr' }}>
       <div className={cn('flex flex-col justify-between py-20 pr-12', big ? 'pl-16' : 'pl-20')}><div>{left}</div>{foot}</div>
       <div className={cn('flex items-center justify-center bg-stage', phone ? 'gap-24' : 'flex-col gap-8')}>
-        {!phone && head && <p className="max-w-[1100px] text-center text-[38px] leading-[1.2] font-semibold text-balance">{keep(head)}</p>}
+        {!phone && head && <At on={beat >= 1}><p className="max-w-[1100px] text-center text-[38px] leading-[1.2] font-semibold text-balance">{keep(head)}</p></At>}
         <Screen clip={s.clip!} video={video} style={phone ? { width: 449, height: 920 } : big ? { width: 1328, height: 830 } : { width: 1152, height: 720 }} />
-        {phone ? <div className={big ? 'w-[600px]' : 'w-[520px]'}>{head && <p className="mb-10 text-[46px] leading-[1.15] font-semibold tracking-[-0.01em] text-balance">{keep(head)}</p>}{captions && <Caption text={cap} className={cn('min-h-[180px]', big ? 'text-[44px] leading-[1.25] font-medium' : 'text-[36px] leading-[1.3]')} />}</div> : captions && <Caption text={cap} className="min-h-[52px] text-center text-[36px] leading-[1.3]" />}
+        {phone ? <div className={big ? 'w-[600px]' : 'w-[520px]'}>{head && <At on={beat >= 1}><p className="mb-10 text-[46px] leading-[1.15] font-semibold tracking-[-0.01em] text-balance">{keep(head)}</p></At>}{captions && <Caption text={cap} className={cn('min-h-[180px]', big ? 'text-[44px] leading-[1.25] font-medium' : 'text-[36px] leading-[1.3]')} />}</div> : captions && <Caption text={cap} className="min-h-[52px] text-center text-[36px] leading-[1.3]" />}
       </div>
     </div>
   )
