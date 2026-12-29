@@ -23,6 +23,15 @@ Start on the first page and follow one of the two stories:
 
 The dark bar at the top belongs to the prototype. It switches person, moves the story to another day, starts problems such as a late van, and starts again.
 
+## Watch the walkthrough
+
+Open `#/presentation`. It plays like a video, with clips recorded from this prototype.
+
+- **Full, 17 minutes:** the research, both stories, and all 38 problems. Each one shows the evidence, the solution on screen, what to measure, and what it could do for the business
+- **Short, 4 minutes:** the shortage story and four of the biggest problems
+
+Space pauses, the arrow keys change scene, and Chapters jumps to any problem. It says plainly what is only partly solved, and what was left for later.
+
 ## Run it
 
 ```bash
@@ -30,7 +39,9 @@ npm install
 npm run dev
 ```
 
-`npm run build` makes a static site in `dist/`. It needs no server and works from any folder.
+`npm run build` makes a static site in `dist/`. It needs no server and works from any folder. A push to `main` publishes it to GitHub Pages, once Pages is set to use GitHub Actions.
+
+The scripts in `recording/` made the clips. They drive the built prototype with Playwright, and need ffmpeg.
 
 ## Made with
 
