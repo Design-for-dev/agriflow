@@ -18,7 +18,8 @@ export function ShotImage({ shot, className, big }: { shot: Shot; className?: st
     </span>
   )
   const src = shot.kind === 'fail' && shot.crop === 'Cauliflower' ? PHOTO.cauliflowerClose(s, h) : shot.kind === 'fail' && shot.crop === 'Tomatoes' ? PHOTO.vine(s, h) : CROP_PHOTO[shot.crop](s, h)
-  return <Pic src={src} alt={shot.label} className={cn('rounded-none', className)} />
+  // The close-up of a defect is a tighter crop, so it never looks like the photo of the whole load
+  return <Pic src={src} alt={shot.label} className={cn('rounded-none', shot.kind === 'fail' && '[&_img]:scale-[1.7] [&_img]:object-[70%_30%]', className)} />
 }
 /** Photos of a load. Tap one to see it large. */
 export function PhotoStrip({ shots, className, cols = 3 }: { shots: Shot[]; className?: string; cols?: number }) {

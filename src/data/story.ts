@@ -131,7 +131,7 @@ export const ROUTE: Farmer[] = ['Suresh', 'Lakshmi', 'Kiran', 'Deepa', 'Anita', 
 export const CASH_NOW = 180000
 export interface CashRow { id: string; day: number; what: string; who?: BuyerId; in?: number; out?: number; loan?: number }
 export const CASH: CashRow[] = [
-  { id: 'fresh-late', day: 14, what: 'FreshMart Grocers pays, 13 days late', who: 'fresh', in: 40000 },
+  { id: 'fresh-late', day: 14, what: 'FreshMart Grocers pays, 6 days late', who: 'fresh', in: 40000 },
   { id: 'farm14', day: 14, what: 'Pay farmers', out: 65000 },
   { id: 'small15', day: 15, what: 'Hilltop Stores and Valley Grocers pay', in: 20000 },
   { id: 'farm15', day: 15, what: 'Pay farmers', out: 90000 },

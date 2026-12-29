@@ -148,7 +148,7 @@ export const acceptIdea = (id: string) => mut((d) => {
 })
 export const coopSays = (id: string, to: 'buyer' | CentreId, text: string) => mut((d) => { const o = d.orders[id]; if (to === 'buyer') toBuyer(d, o, 'coop', text); else toCentre(d, o, to, 'coop', text) })
 export const setCash = (fn: (c: Data['cash']) => void) => mut((d) => fn(d.cash), 0)
-export const addLoan = (lender: string, amount: number, rate: number, against: string) => mut((d) => { d.loans.push({ id: 'l' + (d.loans.length + 1), lender, amount, left: amount, rate, against, start: Math.max(d.day + 1, 15), due: 'Paid back when the contract is paid', monthly: 0 }) })
+export const addLoan = (lender: string, amount: number, rate: number, against: string, back: number) => mut((d) => { const start = d.day; d.loans.unshift({ id: 'n' + (d.loans.length + 1), lender, amount, left: amount, rate, against, start, due: '', monthly: 0, back, cost: Math.round((amount * rate) / 100 * (back - start) / 365) }) })
 export const invite = (name: string, role: string, where: string) => mut((d) => { d.people.push({ name, role, where, invited: true }) })
 export const setTile = (k: string, v: boolean) => mut((d) => { d.tiles[k] = v }, 0)
 export const payFarms = (id: string) => mut((d) => { d.orders[id].farmsPaid = d.day })
@@ -172,10 +172,9 @@ export const undoReject = (id: string, crop: Crop) => mut((d) => { const r = d.o
 export const answerEarly = (ok: boolean) => mut((d) => { d.ideas.early = ok ? 'yes' : 'no'; if (ok) { d.orders['1047'].deliver = 15; toBuyer(d, d.orders['1047'], 'buyer', 'Friday is fine for us. Please send them with the other van.') } })
 export const askEarly = () => mut((d) => { d.ideas.early = 'asked' })
 export const forwardEarly = () => mut((d) => { toBuyer(d, d.orders['1047'], 'coop', 'Can we bring your potatoes on Fri 15 Jan, a day early? The price stays the same.'); d.tiles['early-asked'] = true })
-export const answerQuestion = (id: string, text: string) => mut((d) => {
-  const q = d.questions.find((x) => x.id === id); if (q) { q.meera = text; q.status = 'keep'; q.reason = text }
-  if (id === 'george') (d.replies.george ??= []).push({ text, day: d.day, at: d.clock, note: 'Meera answered. George can hear this in Hindi.' })
-})
+export const answerQuestion = (id: string, text: string) => mut((d) => { if (id === 'george') (d.replies.george ??= []).push({ text, day: d.day, at: d.clock, note: 'Meera answered. George can hear this in Hindi' }) })
+/** Meera settles a weight the centre could not. The farmer hears the result. */
+export const settleQuestion = (id: string, status: 'keep' | 'change', reason: string, n?: number) => { decideQuestion(id, status, reason, n); mut((d) => { d.questions.find((x) => x.id === id)!.meera = reason }, 0) }
 
 /* ---------- centre manager ---------- */
 export const centreSays = (id: string, text: string) => mut((d) => toCentre(d, d.orders[id], 'n', 'n', text))

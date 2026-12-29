@@ -97,7 +97,7 @@ export interface Farmchat { items: ChatItem[]; /** Waiting to be shown, one afte
 export interface Question { id: string; farmer: Farmer; about: string; status: '' | 'keep' | 'change' | 'meera'; reason: string; meera?: string; day: number; /** Good kilos before the change */ was?: number }
 export interface Reply { text: string; day: number; at: number; voice?: boolean; note: string }
 export interface Person { name: string; role: string; where: string; invited?: boolean }
-export interface Loan { id: string; lender: string; amount: number; left: number; rate: number; against: string; start: number; due: string; monthly: number }
+export interface Loan { id: string; lender: string; amount: number; left: number; rate: number; against: string; start: number; due: string; monthly: number; /** A loan against one contract: when it is paid back, and the interest */ back?: number; cost?: number }
 export interface Planting { farm: string; crop: string; from: number; to: number; kg: number; planted: string }
 
 export interface Data {

@@ -5,7 +5,7 @@ import { MapPin, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { BUYERS, CENTRES, CENTRE_IDS, CROPS, type CentreId, type Crop } from '@/data/story'
-import { and, clock, day, inr, kg, list, low, plural, rel, sum } from '@/lib/format'
+import { and, clock, day, inr, kg, list, low, plural, rel, sum, own } from '@/lib/format'
 import type { Mode } from '@/lib/planner'
 import { acceptIdea, askBuyer, coopSays, decideReject, payItself, setDraft, setPlan, startCollection, undoReject, useApp } from '@/store/store'
 import { buyerOf, heldBy, isBegun, ledger, good, linesFor, loadFor, loadsOf, onVan, orderKg, orderMoney, payDay, payFarmsDay, planOf, shorts, statusOf, stepsOf, weekOf } from '@/store/derive'
@@ -184,7 +184,7 @@ function Gap({ id, i }: { id: string; i: number }) {
       <Fold open={share > 0} className="pt-4">
         <p className="mb-2 font-semibold">This costs {inr(share)} more. Who pays?</p>
         <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Who pays the extra cost">
-          <Choice on={!ask} onPick={() => setPlan(id, (x) => { x.ask[i] = null })} title="The co-op pays it" note={`${B}’s price stays as agreed.`} />
+          <Choice on={!ask} onPick={() => setPlan(id, (x) => { x.ask[i] = null })} title="The co-op pays it" note={`${own(B)} price stays as agreed.`} />
           <Choice on={!!ask} onPick={() => setPlan(id, (x) => { x.ask[i] = ask || share })} title={`Ask ${B} to pay`} note={`${B} has to agree first.`} />
         </div>
         <Fold open={!!ask} className="pt-3"><div className="flex flex-wrap items-center gap-3"><KgStepper unit="₹" step={20} min={20} max={share} value={ask || share} label="Extra to ask for" onChange={(n) => setPlan(id, (x) => { x.ask[i] = n })} /><span className="text-sm text-muted-foreground">{ask < share ? `The co-op pays the other ${inr(share - ask)}.` : 'This covers the whole extra cost.'}</span></div></Fold>
@@ -226,7 +226,7 @@ function Rejected({ id }: { id: string }) {
     <Section title={`What should happen to the ${kg(r.kg)}?`} sub={r.staff ? `The van took it to ${nameOf(near)}, the nearest to ${B}. ${CENTRES[near].manager} weighed it there: ${kg(r.staff.kg)}.` : `The van is taking it to ${nameOf(near)}, the nearest to ${B}.`}>
       <div className="grid gap-4 sm:grid-cols-3">
         <Look title="At the farm" note={`${loads[0] ? `${day(loads[0].day)}, ${clock(loads[0].at)}` : ''}. Passed`} tone="ok"><PhotoStrip cols={1} shots={[{ kind: 'load', crop: r.crop, label: 'Photo before loading' }]} /></Look>
-        <Look title={`${B}’s photo`} note={`${rel(r.day, d.day)}, ${clock(r.at)}. ${r.why}`} tone="bad"><PhotoStrip cols={1} shots={[{ kind: 'fail', crop: r.crop, label: r.why }]} /></Look>
+        <Look title={`${own(B)} photo`} note={`${rel(r.day, d.day)}, ${clock(r.at)}. ${r.why}`} tone="bad"><PhotoStrip cols={1} shots={[{ kind: 'fail', crop: r.crop, label: r.why }]} /></Look>
         <Look title="Delivery person’s photo" note={r.staff ? `${clock(r.staff.at)}. ${r.staff.agrees ? 'Same marks' : 'Not the same'}` : 'Not sent yet'} tone={r.staff ? 'bad' : 'ok'}>{r.staff ? <PhotoStrip cols={1} shots={[{ kind: 'scale', crop: r.crop, kg: r.staff.kg, label: `Scale shows ${kg(r.staff.kg)}` }]} /> : <div className="grid aspect-[4/3] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">Waiting</div>}</Look>
       </div>
       {r.staff && <p className="mt-3 text-sm"><b className="font-semibold">Likely cause:</b> {low(r.staff.cause)}.{r.reminder ? ` Farah added a reminder: ${low(r.reminder)}` : ''}{r.suggest ? ` Farah suggests ${r.suggest === 'lower' ? 'listing it at a lower price' : 'recording a loss'}.` : ''}</p>}

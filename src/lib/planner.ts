@@ -7,6 +7,8 @@ export type BuyerAnswer = '' | 'yes' | 'no' | 'nopay' | 'less' | 'swap' | 'day'
 export interface Pick { m: Mode; a: Record<string, number> }
 export interface PlanState {
   c: CentreId
+  /** The most the main centre gives, per item, when Meera spreads a crop over centres */
+  cap?: Record<number, number>
   picks: Record<number, Pick>
   /** How much of the extra cost the buyer is asked to pay, per item */
   ask: Record<number, number | null>
@@ -47,7 +49,8 @@ export function plan(O: Sheet, s: PlanState) {
   const slotRange: Record<string, string> = { l1: range(...O.ranges[0]), l2: range(...O.ranges[1]) }
   const cname = (k: CentreId) => CENTRES[k].name + ' centre'
 
-  const miss = (c: CentreId, i: number) => Math.max(0, IT[i].kg - O.free[c][i])
+  const own = (c: CentreId, i: number) => Math.min(O.free[c][i], c === s.c ? s.cap?.[i] ?? Infinity : Infinity)
+  const miss = (c: CentreId, i: number) => Math.max(0, IT[i].kg - own(c, i))
   const has = (c: CentreId, i: number, m: Mode, k: string): number =>
     m === 'o' ? O.free[k as CentreId][i] : m === 'b' ? miss(c, i) : (k === 'l1' ? O.l1 : O.l2)[c][i]
   const sources = (c: CentreId, i: number, m: Mode): string[] =>
@@ -65,7 +68,7 @@ export function plan(O: Sheet, s: PlanState) {
   }
   const pickOf = (i: number): Pick => s.picks[i] ?? { m: best(s.c, i), a: fill(s.c, i, best(s.c, i)) }
   const short = IT.map((_, i) => i).filter((i) => miss(s.c, i) > 0)
-  const base = IT.map((x, i) => Math.min(x.kg, O.free[s.c][i]))
+  const base = IT.map((x, i) => Math.min(x.kg, own(s.c, i)))
   const subCost = O.sub ? (O.sub.centre === s.c && sum(base) > 0 ? 0 : cost(O.sub.centre)) : 0
 
   // Extra trips, shared between the items that use them

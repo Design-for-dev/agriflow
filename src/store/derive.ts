@@ -138,7 +138,8 @@ export function statusOf(d: Data, id: string, role: Role = 'coop'): Status {
 export const runsHere = (d: Data, o: Order) => (isBegun(o) ? planOf(d, o.id).jobs.some((j) => j.centre === 'n') : o.centre === 'n')
 
 /** Steps every role shares. Each role sees only its own part. */
-export const payFarmsDay = (o: Order) => { const n = o.deliver + 3, t = new Date(2027, 0, n).getDay(); return t === 0 ? n + 1 : t === 6 ? n + 2 : n }
+/** Two days after delivery, and never on a weekend. */
+export const payFarmsDay = (o: Order) => { const n = o.deliver + 2, t = new Date(2027, 0, n).getDay(); return t === 0 ? n + 1 : t === 6 ? n + 2 : n }
 export const payDay = (o: Order) => o.deliver + 14
 export const confirmBy = (o: Order) => Math.max(o.deliver - 6, o.placed + 1)
 export interface Step { key: string; name: string; when: string }
@@ -223,7 +224,7 @@ export function ledger(d: Data, not?: string) {
     }
     return r
   })
-  d.loans.filter((l) => l.start >= 13).forEach((l) => rows.push({ id: l.id, day: l.start, what: `New loan from ${l.lender}`, in: l.amount }))
+  d.loans.filter((l) => l.back).forEach((l) => { const back = late && l.against.startsWith('City') ? 27 : l.back!; rows.push({ id: l.id, day: l.start, what: `New loan from ${l.lender}`, in: l.amount }, { id: l.id + 'b', day: back, what: `Pay back ${l.lender}, with interest`, loan: l.amount + (l.cost ?? 0) }) })
   for (const o of Object.values(d.orders)) {
     if (o.id === not || !isBegun(o) || o.kind !== 'choose') continue
     const m = orderMoney(d, o.id)

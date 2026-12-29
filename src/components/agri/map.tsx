@@ -4,6 +4,14 @@ import { move } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, k = 0.13; return `M${a.x} ${a.y} Q${mx - dy * k} ${my + dx * k} ${b.x} ${b.y}` }
+const Land = () => (
+  <>
+      <g fill="none" stroke="var(--map-line)" strokeWidth="1.2">{Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${-60 + i * 82} 440 C ${20 + i * 82} 300, ${-40 + i * 88} 150, ${40 + i * 80} -10`} />)}</g>
+      <g fill="var(--map-field)">{[[60, 40, 120, 62], [70, 300, 170, 82], [390, 226, 128, 74], [470, 18, 60, 50], [800, 40, 90, 80], [690, 260, 60, 40], [255, 330, 110, 60], [820, 300, 80, 90]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="10" transform={`rotate(${(i % 3) * 5 - 5} ${x} ${y})`} />)}</g>
+      <path d="M-10 262 C 130 210, 240 285, 372 214 S 560 150, 660 236 S 820 300, 910 240" fill="none" stroke="var(--map-river)" strokeWidth="13" strokeLinecap="round" />
+      <g fill="none" stroke="white" strokeWidth="7" strokeLinecap="round"><path d="M-10 60 C 200 90, 380 130, 560 90 S 800 120, 910 90" /><path d="M250 -10 C 270 120, 300 250, 220 440" /><path d="M560 -10 C 540 160, 640 260, 640 440" /></g>
+  </>
+)
 /** A drawn map of the five centres. The route draws from centre to buyer when chosen. */
 export function CentreMap({ buyer, routes, picked, looking, cover, total, onLook, className }: { buyer: BuyerId; routes: { from: CentreId; via?: CentreId }[]; picked: CentreId; looking: CentreId; cover: (c: CentreId) => number; total: number; onLook: (c: CentreId) => void; className?: string }) {
   const B = BUYERS[buyer]
@@ -11,10 +19,7 @@ export function CentreMap({ buyer, routes, picked, looking, cover, total, onLook
   return (
     <div className={cn('relative overflow-hidden rounded-xl bg-map', className)}>
       <svg viewBox="0 0 900 430" preserveAspectRatio="none" className="block h-full w-full" aria-hidden>
-        <g fill="none" stroke="var(--map-line)" strokeWidth="1.2">{Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${-60 + i * 82} 440 C ${20 + i * 82} 300, ${-40 + i * 88} 150, ${40 + i * 80} -10`} />)}</g>
-        <g fill="var(--map-field)">{[[60, 40, 120, 62], [70, 300, 170, 82], [390, 226, 128, 74], [470, 18, 60, 50], [800, 40, 90, 80], [690, 260, 60, 40], [255, 330, 110, 60], [820, 300, 80, 90]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="10" transform={`rotate(${(i % 3) * 5 - 5} ${x} ${y})`} />)}</g>
-        <path d="M-10 262 C 130 210, 240 285, 372 214 S 560 150, 660 236 S 820 300, 910 240" fill="none" stroke="var(--map-river)" strokeWidth="13" strokeLinecap="round" />
-        <g fill="none" stroke="white" strokeWidth="7" strokeLinecap="round"><path d="M-10 60 C 200 90, 380 130, 560 90 S 800 120, 910 90" /><path d="M250 -10 C 270 120, 300 250, 220 440" /><path d="M560 -10 C 540 160, 640 260, 640 440" /></g>
+        <Land />
         {CENTRE_IDS.filter((c) => !seen.has(c)).map((c) => <path key={c} d={curve(CENTRES[c], B)} fill="none" stroke={c === looking ? 'var(--chart-2)' : 'var(--map-idle)'} strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />)}
         {routes.map((r) => { const to = r.via ? CENTRES[r.via] : B; return <motion.path key={r.from + (r.via ?? '')} d={curve(CENTRES[r.from], to)} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ ...move, duration: 0.5 }} /> })}
       </svg>
@@ -45,5 +50,21 @@ export function VanRoad() {
       <g transform="translate(905 58)"><circle r="15" fill="white" /><path d="M-6 6V-3L0-8 6-3V6Z" fill="var(--deep)" /></g>
       <motion.g initial={{ x: 640, opacity: 0 }} animate={{ x: 742, opacity: 1 }} transition={move}><g transform="translate(0 56)"><rect x="-27" y="-14" width="34" height="23" rx="4" fill="white" /><path d="M9-7h10l8 9v7H9z" fill="white" /><circle cx="-16" cy="11" r="5.5" fill="var(--deep)" stroke="white" strokeWidth="2.5" /><circle cx="15" cy="11" r="5.5" fill="var(--deep)" stroke="white" strokeWidth="2.5" /></g></motion.g>
     </svg>
+  )
+}
+
+/** One crop, every buyer who wants it, and the centres that send it. */
+export function FlowMap({ flows, buyers, note, className }: { flows: { from: CentreId; to: BuyerId; kg: number }[]; buyers: { id: BuyerId; name: string; note: string }[]; note: (c: CentreId) => string; className?: string }) {
+  const live = flows.filter((f) => f.kg > 0), sends = new Set(live.map((f) => f.from))
+  return (
+    <div className={cn('relative overflow-hidden rounded-xl bg-map', className)}>
+      <svg viewBox="0 0 900 430" preserveAspectRatio="none" className="block h-full w-full" aria-hidden>
+        <Land />
+        {live.map((f) => <motion.path key={f.from + f.to} d={curve(CENTRES[f.from], BUYERS[f.to])} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ ...move, duration: 0.5 }} />)}
+      </svg>
+      {live.map((f) => { const a = CENTRES[f.from], b = BUYERS[f.to], dx = b.x - a.x, dy = b.y - a.y; if (Math.hypot(dx, dy) < 170) return null; const x = (a.x + b.x) / 2 - dy * 0.065, y = (a.y + b.y) / 2 + dx * 0.065; return <span key={'k' + f.from + f.to} className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-card px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-primary shadow-sm" style={{ left: `${x / 9}%`, top: `${y / 4.3}%` }}>{f.kg} kg</span> })}
+      {buyers.map((b) => <span key={b.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${BUYERS[b.id].x / 9}%`, top: `${BUYERS[b.id].y / 4.3}%` }}><span className="block rounded-lg bg-deep px-2.5 py-1.5 text-[13px] leading-tight font-semibold whitespace-nowrap text-white shadow-sm">{b.name}<span className="block text-xs font-normal text-white/80 max-sm:hidden">{b.note}</span></span></span>)}
+      {CENTRE_IDS.map((c) => <span key={c} style={{ left: `${CENTRES[c].x / 9}%`, top: `${CENTRES[c].y / 4.3}%` }} className={cn('absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card px-2.5 py-1.5 text-left leading-tight whitespace-nowrap shadow-sm', sends.has(c) && 'border-primary bg-primary text-primary-foreground')}><span className="block text-[13px] font-semibold">{CENTRES[c].name}</span><span className={cn('hidden text-xs sm:block', sends.has(c) ? 'text-white/85' : 'text-muted-foreground')}>{note(c)}</span></span>)}
+    </div>
   )
 }

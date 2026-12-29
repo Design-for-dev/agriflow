@@ -13,6 +13,17 @@ const Coop = lazy(() => import('@/screens/coop'))
 const CoopHome = lazy(() => import('@/screens/coop/Home'))
 const CoopOrders = lazy(() => import('@/screens/coop/Orders'))
 const CoopOrder = lazy(() => import('@/screens/coop/OrderPage'))
+const OrderMoney = lazy(() => import('@/screens/coop/OrderMoney'))
+const Buyers = lazy(() => import('@/screens/coop/Buyers'))
+const Supply = lazy(() => import('@/screens/coop/Supply'))
+const PlanCrop = lazy(() => import('@/screens/coop/Plan'))
+const Shortfall = lazy(() => import('@/screens/coop/Shortfall'))
+const Harvests = lazy(() => import('@/screens/coop/Harvests'))
+const CoopMoney = lazy(() => import('@/screens/coop/Money'))
+const Loans = lazy(() => import('@/screens/coop/Loans'))
+const People = lazy(() => import('@/screens/coop/People'))
+const LowPrice = lazy(() => import('@/screens/coop/LowPrice'))
+const Questions = lazy(() => import('@/screens/coop/Questions'))
 
 const Centre = lazy(() => import('@/screens/centre'))
 const CentreHome = lazy(() => import('@/screens/centre/Home'))
@@ -69,7 +80,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/sign-in/:role" element={<SignIn />} />
-              <Route path="/co-op" element={<Coop />}><Route index element={<CoopHome />} /><Route path="orders" element={<CoopOrders />} /><Route path="orders/:id" element={<CoopOrder />} /></Route>
+              <Route path="/co-op" element={<Coop />}><Route index element={<CoopHome />} /><Route path="orders" element={<CoopOrders />} /><Route path="orders/:id" element={<CoopOrder />} /><Route path="orders/:id/money" element={<OrderMoney />} /><Route path="buyers" element={<Buyers />} /><Route path="supply" element={<Supply />} /><Route path="supply/short" element={<Shortfall />} /><Route path="supply/:crop" element={<PlanCrop />} /><Route path="harvests" element={<Harvests />} /><Route path="money" element={<CoopMoney />} /><Route path="loans" element={<Loans />} /><Route path="people" element={<People />} /><Route path="lower-price" element={<LowPrice />} /><Route path="questions" element={<Questions />} /></Route>
               <Route path="/centre" element={<Centre />}><Route index element={<CentreHome />} /><Route path="requests" element={<Requests />} /><Route path="requests/:id" element={<Request />} /><Route path="requests/:id/short" element={<Shortage />} /><Route path="requests/:id/share" element={<Split />} /><Route path="trips" element={<Trips />} /><Route path="chat" element={<CentreChat />} /><Route path="calendar" element={<HarvestCalendar />} /><Route path="planting" element={<Planting />} /><Route path="crops/:k" element={<CropCheck />} /><Route path="stock" element={<Stock />} /><Route path="quality" element={<Checks />} /><Route path="rejections" element={<Rejections />} /><Route path="disputes" element={<Disputes />} /></Route>
               <Route path="/staff" element={<Staff />}><Route index element={<StaffTrip />} /><Route path="check/:order/:farm/:crop" element={<StaffCheck />} /><Route path="photo/:load" element={<StaffPhoto />} /><Route path="reject/:order" element={<StaffReject />} /><Route path="add-farmer" element={<AddFarmer />} /></Route>
               <Route path="/farmer/call" element={<Call />} />
