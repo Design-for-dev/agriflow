@@ -43,7 +43,7 @@ export default function OrderPage() {
     if (o.collected != null) return { t: o.left != null && o.deliver === d.day ? 'The van is on its way' : 'Collected and ready for the buyer', s: `${kg(sum(onVan(d, id).map((x) => x.kg)))} passed the checks at the farms. Delivery is ${day(o.deliver)}.`, tone: 'ok' }
     if (begun) {
       const names = and(p.jobs.map((j) => CENTRES[j.centre].manager))
-      if (st.label === 'Confirmed') return { t: 'Every farm has said yes', s: `Farms are asked again on ${day(o.deliver - 3)}, and it is collected on ${day(o.pick ?? o.deliver - 1)}.`, tone: 'ok' }
+      if (st.label === 'Confirmed') return { t: 'Every farm has said yes', s: d.day > o.deliver - 3 ? `The farms were asked again two days before. It is collected on ${day(o.pick ?? o.deliver - 1)}.` : `Farms are asked again on ${day(o.deliver - 3)}, and it is collected on ${day(o.pick ?? o.deliver - 1)}.`, tone: 'ok' }
       return { t: 'Collection started', s: `${names} ${p.jobs.length > 1 ? 'have' : 'has'} the job. The order is confirmed when the farms say yes.`, tone: 'info' }
     }
     if (ready) return { t: s.ans === 'day' ? `New day agreed: ${day(o.deliver)}` : `${B} agreed`, s: `Start the collection now. Farms need time to get ready before pickup on ${day(o.deliver - 1)}.`, tone: 'ok' }

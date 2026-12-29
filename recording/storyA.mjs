@@ -1,0 +1,15 @@
+import { open } from './lib.mjs'
+const h = await open(), { p } = h, s = h.step
+await s('order', async () => { await h.go('/buyer/delivery'); await h.click('Place order'); await h.has('Order placed') })
+await s('meera', async () => { await h.go('/co-op/orders/1054'); await h.has('15 kg missing'); await h.exact('Start collection'); await h.dialog('Start collection'); await h.shot('A1') })
+await s('farah', async () => { await h.go('/centre/requests/1054'); await h.click('Accept and ask farms'); await h.wait(9000); await h.shot('A2') })
+await s('call', async () => { await h.exact('Call', 0); await h.wait(500); await h.shot('A3', false); await h.dialog('Yes,'); })
+await s('call2', async () => { const n = await p.locator('button:text-is("Call"):visible').count(); console.log('still to call', n); for (let i = 0; i < n; i++) { await h.exact('Call', 0); await h.dialog('Yes,') } await h.shot('A4'); await h.has('Confirmed') })
+await s('buyer', async () => { await h.go('/buyer/orders/1054'); await h.has('All farms said yes'); await h.shot('A5') })
+await s('day21', async () => { await h.go('/staff'); await h.day('Thu 21 Jan'); await h.shot('A6') })
+await s('collect', async () => { for (let i = 0; i < 9; i++) { const c = p.locator('button:has-text("Check and weigh"):visible'); if (!(await c.count())) break; await c.click(); await h.wait(300); for (const b of await p.locator('button:text-is("All good"):visible').all()) await b.click(); while (await p.locator('button:has-text("Take photo"):visible').count()) { await p.locator('button:has-text("Take photo"):visible').first().click(); await h.wait(60) } if (!i) await h.shot('A7'); await h.click('Send to Mhasrul centre'); await h.wait(300); await p.locator('button:has-text("Go to"):visible, button:has-text("Next item"):visible, button:has-text("Drive to"):visible').first().click(); await h.wait(300) } await h.shot('A8'); await h.click('I unloaded everything') })
+await s('day22', async () => { await h.day('Fri 22 Jan'); await h.shot('A9') })
+await s('track', async () => { await h.go('/buyer/orders/1054/track'); await h.shot('A10'); await h.click('It’s here'); for (const b of await p.locator('button:text-is("All fine"):visible').all()) await b.click(); await h.shot('A11'); await h.click('Accept 485 kg'); await h.shot('A12'); await p.locator('[role=checkbox]').click(); await p.fill('#sig', 'Asha Rao'); await h.click('Sign the contract'); await h.shot('A13') })
+await s('paid', async () => { await h.go('/buyer/invoices'); await h.shot('A14'); await h.day('Fri 5 Feb'); await h.shot('A15'); await h.has('Paid Thu 4 Feb') })
+await s('coop', async () => { await h.go('/co-op/orders/1054'); await h.shot('A16'); await h.has('This order is finished') })
+await h.done()

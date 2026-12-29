@@ -29,6 +29,7 @@ export const PHOTO = {
   rows2: u('1522184074623-e772ae8ec940'),
   watering: u('1646801698390-6105b4bb98f1'),
   plot: u('1646801696611-6fc407471380'),
+  green: u('1621872320697-102b596ef87c'),
   vine: u('1592841200221-a6898f307baa'),
   tomato: u('1607305387299-a3d9611cd469'),
   cauliflowerClose: u('1613743983303-b3e89f8a2b80'),
