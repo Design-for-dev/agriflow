@@ -9,7 +9,7 @@ import { retakePhoto, sendLoad, useApp } from '@/store/store'
 import { buyerOf, collectTrips } from '@/store/derive'
 import { Fold, KgStepper } from '@/components/agri/bits'
 import { PhotoSlot, type Shot } from '@/components/agri/photo'
-import { arrive } from '@/lib/motion'
+import { arrive, slow } from '@/lib/motion'
 import { StaffPage } from './index'
 import { cn } from '@/lib/utils'
 
@@ -27,7 +27,7 @@ export default function StaffCheck() {
   const next = collectTrips(d, d.day).find((x) => x.who === 'Arun')?.stops.find((s) => s.items.some((i) => !i.load))
   if (sent) return (
     <StaffPage title={`${farm}’s ${low(crop)}`} footer={<Button size="xl" className="w-full" onClick={() => void go('/staff')}>{next ? (next.farm === farm ? 'Next item' : `Go to ${next.farm}`) : 'Drive to the centre'}</Button>}>
-      <motion.div variants={arrive} initial="from" animate="to" className="flex flex-col items-center pt-16 text-center"><motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className="grid size-24 place-items-center rounded-full bg-ok text-white"><Check className="size-12" strokeWidth={3} /></motion.span><p className="mt-5 text-2xl font-semibold">Sent to Mhasrul centre</p><p className="mt-1 text-lg">{kg(w - bad)} good{bad ? `, ${kg(bad)} kept apart` : ''}</p><p className="mt-3 max-w-xs text-muted-foreground">{farm} sees the same photos and the same weight, and can say if it is wrong.</p></motion.div>
+      <motion.div variants={arrive} initial="from" animate="to" className="flex flex-col items-center pt-16 text-center"><motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={slow} className="grid size-24 place-items-center rounded-full bg-ok text-white"><Check className="size-12" strokeWidth={3} /></motion.span><p className="mt-5 text-2xl font-semibold">Sent to Mhasrul centre</p><p className="mt-1 text-lg">{kg(w - bad)} good{bad ? `, ${kg(bad)} kept apart` : ''}</p><p className="mt-3 max-w-xs text-muted-foreground">{farm} sees the same photos and the same weight, and can say if it is wrong.</p></motion.div>
     </StaffPage>
   )
   return (

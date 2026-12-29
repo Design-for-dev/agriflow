@@ -10,6 +10,9 @@ export const base: Transition = { duration: DUR.base, ease: EASE_OUT }
 export const slow: Transition = { duration: DUR.slow, ease: EASE_OUT }
 export const move: Transition = { duration: DUR.slow, ease: EASE_IN_OUT }
 
+/** A route drawing itself on a map. The one longer movement in the app. */
+export const draw: Transition = { duration: 0.5, ease: EASE_IN_OUT }
+
 /** Page change: content fades and rises 6 px. The menu stays still. */
 export const page: Variants = { from: { opacity: 0, y: 6 }, to: { opacity: 1, y: 0, transition: base } }
 /** New message or answer: rises 8 px and fades in. */

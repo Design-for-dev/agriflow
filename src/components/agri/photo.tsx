@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Camera, Check, RotateCcw, X } from 'lucide-react'
 import { CROP_PHOTO, PHOTO } from '@/data/images'
 import { cn } from '@/lib/utils'
-import { quick } from '@/lib/motion'
+import { quick, slow } from '@/lib/motion'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Pic } from './bits'
 
@@ -38,7 +38,7 @@ export function PhotoSlot({ shot, taken, onTake, onClear, className }: { shot: S
   if (taken) return (
     <span className={cn('relative block overflow-hidden rounded-xl', className)}>
       <ShotImage shot={shot} className="aspect-[4/3] w-full" />
-      <motion.span aria-hidden initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.32 }} className="pointer-events-none absolute inset-0 bg-white" />
+      <motion.span aria-hidden initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={slow} className="pointer-events-none absolute inset-0 bg-white" />
       <span className="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-ok text-white"><Check className="size-3.5" strokeWidth={3} /></span>
       {onClear && <button type="button" onClick={onClear} aria-label={`Take it again: ${shot.label}`} className="press focus-ring absolute top-0 right-0 grid size-11 place-items-center"><span className="grid size-8 place-items-center rounded-full bg-black/55 text-white"><RotateCcw className="size-4" /></span></button>}
       <span className="block px-0.5 pt-1.5 text-sm font-medium">{shot.label}</span>

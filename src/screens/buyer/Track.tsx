@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BUYER_NAME, COOP_NAME } from '@/data/story'
 import { and, clock, day, inr, kg, list, low, plural, sum } from '@/lib/format'
-import { move } from '@/lib/motion'
+import { move, slow } from '@/lib/motion'
 import { savePdf } from '@/lib/pdf'
 import { buyerSays, checkItem, confirmDelivery, signContract, useApp, vanArrives } from '@/store/store'
 import { invoicesOf, laterParts, onVan, payDay } from '@/store/derive'
@@ -77,7 +77,7 @@ function Contract({ id }: { id: string }) {
         {off.map(([c, x]) => <p key={c} className="mt-3 text-sm text-muted-foreground">Not billed: {kg(x!.kg)} of {low(c)}, {low(x!.why)}.</p>)}
         <div className="mt-4 flex items-baseline justify-between"><span className="text-lg font-semibold">Total</span><span className="text-3xl font-semibold tracking-tight">{inr(total)}</span></div>
         <div className="mt-7 border-t pt-6"><p className="text-lg text-pretty">{BUYER_NAME} promises to pay <b className="font-semibold">{inr(total)}</b> to {COOP_NAME} by <b className="font-semibold">{due}</b>.</p>
-          {o.signed ? <div className="mt-6 inline-block"><motion.p initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: 0.32, delay: 0.12 }} className="border-b px-1 pb-1 font-hand text-4xl text-primary">{o.signed}</motion.p><p className="mt-1.5 text-sm text-muted-foreground">Signed for {BUYER_NAME}, {day(o.received!.day)}</p></div> : (
+          {o.signed ? <div className="mt-6 inline-block"><motion.p initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ ...slow, delay: 0.12 }} className="border-b px-1 pb-1 font-hand text-4xl text-primary">{o.signed}</motion.p><p className="mt-1.5 text-sm text-muted-foreground">Signed for {BUYER_NAME}, {day(o.received!.day)}</p></div> : (
             <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (agree && name.trim()) signContract(id, name.trim()) }}>
               <label className="flex min-h-11 cursor-pointer items-center gap-3"><Checkbox checked={agree} onCheckedChange={(v) => setAgree(!!v)} />I can sign for {BUYER_NAME}, and I agree</label>
               <div className="flex flex-wrap items-end gap-3"><div className="min-w-56 flex-1"><Label htmlFor="sig" className="mb-1.5">Your full name</Label><Input id="sig" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} className={cn('h-14', name && 'font-hand text-3xl! text-primary')} /></div><Button type="submit" size="xl" disabled={!agree || !name.trim()}>Sign the contract</Button></div>

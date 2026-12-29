@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CATALOGUE, CATALOGUE_WEEKS, CROPS, type Crop } from '@/data/story'
 import { CROP_PHOTO } from '@/data/images'
 import { day, kg, low } from '@/lib/format'
-import { quick } from '@/lib/motion'
+import { quick, slow } from '@/lib/motion'
 import { mut, setCart, useApp } from '@/store/store'
 import { lotsListed } from '@/store/derive'
 import type { Lot } from '@/store/types'
@@ -49,7 +49,7 @@ export default function Catalogue() {
         <p className="mt-4 text-sm text-muted-foreground">The same list is used at the farm, at the centre, and at your door.</p></>}</Details>
       <Details open={!!lot} onClose={() => setLot(null)} title={lot ? `${lot.crop}, second quality` : ''} sub={lot ? `₹${lot.price} a kg, ${kg(lot.left)} in stock` : ''}>{lot && <><PhotoStrip cols={2} shots={[{ kind: 'fail', crop: lot.crop, label: lot.flaw }, { kind: 'scale', crop: lot.crop, kg: lot.kg, label: `All ${kg(lot.kg)}` }]} /><h3 className="mt-5 font-semibold">Why it costs less</h3><p className="text-muted-foreground">{lot.why}</p><p className="mt-3 text-muted-foreground">Arrives by {day(lowDay(d))}. First quality {low(lot.crop)} is ₹{CROPS[lot.crop].price} a kg.</p></>}</Details>
       <Details open={how} onClose={() => setHow(false)} title="How we deliver" sub="Our last 50 deliveries, to all buyers. Example figures.">
-        <ul className="flex flex-col gap-6 pt-2">{([[46, 50, 'came on time'], [44, 50, 'came with the full amount'], [97, 100, 'kilos in 100 passed your checks at the door']] as const).map(([a, b, t]) => <li key={t}><p><b className="text-2xl font-semibold">{a} of {b}</b> <span className="text-muted-foreground">{t}</span></p><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><motion.div initial={{ width: 0 }} animate={{ width: `${(a / b) * 100}%` }} transition={{ duration: 0.32 }} className="h-full rounded-full bg-primary" /></div></li>)}</ul>
+        <ul className="flex flex-col gap-6 pt-2">{([[46, 50, 'came on time'], [44, 50, 'came with the full amount'], [97, 100, 'kilos in 100 passed your checks at the door']] as const).map(([a, b, t]) => <li key={t}><p><b className="text-2xl font-semibold">{a} of {b}</b> <span className="text-muted-foreground">{t}</span></p><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><motion.div initial={{ width: 0 }} animate={{ width: `${(a / b) * 100}%` }} transition={slow} className="h-full rounded-full bg-primary" /></div></li>)}</ul>
         <p className="mt-6 text-muted-foreground">When an order was short, all 6 buyers were told the day before or earlier.</p>
       </Details>
     </>

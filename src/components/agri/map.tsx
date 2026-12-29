@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { BUYERS, CENTRES, CENTRE_IDS, type BuyerId, type CentreId } from '@/data/story'
-import { move } from '@/lib/motion'
+import { move, draw } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, k = 0.13; return `M${a.x} ${a.y} Q${mx - dy * k} ${my + dx * k} ${b.x} ${b.y}` }
@@ -21,7 +21,7 @@ export function CentreMap({ buyer, routes, picked, looking, cover, total, onLook
       <svg viewBox="0 0 900 430" preserveAspectRatio="none" className="block h-full w-full" aria-hidden>
         <Land />
         {CENTRE_IDS.filter((c) => !seen.has(c)).map((c) => <path key={c} d={curve(CENTRES[c], B)} fill="none" stroke={c === looking ? 'var(--chart-2)' : 'var(--map-idle)'} strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />)}
-        {routes.map((r) => { const to = r.via ? CENTRES[r.via] : B; return <motion.path key={r.from + (r.via ?? '')} d={curve(CENTRES[r.from], to)} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ ...move, duration: 0.5 }} /> })}
+        {routes.map((r) => { const to = r.via ? CENTRES[r.via] : B; return <motion.path key={r.from + (r.via ?? '')} d={curve(CENTRES[r.from], to)} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={draw} /> })}
       </svg>
       <span className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${B.x / 9}%`, top: `${B.y / 4.3}%` }}><span className="flex flex-col items-center"><span className="rounded-lg bg-deep px-2.5 py-1.5 text-[13px] leading-none font-semibold text-white shadow-sm">{B.name}</span><span className="-mt-1 size-2.5 rotate-45 bg-deep" /></span></span>
       {CENTRE_IDS.map((c) => {
@@ -60,7 +60,7 @@ export function FlowMap({ flows, buyers, note, className }: { flows: { from: Cen
     <div className={cn('relative overflow-hidden rounded-xl bg-map', className)}>
       <svg viewBox="0 0 900 430" preserveAspectRatio="none" className="block h-full w-full" aria-hidden>
         <Land />
-        {live.map((f) => <motion.path key={f.from + f.to} d={curve(CENTRES[f.from], BUYERS[f.to])} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ ...move, duration: 0.5 }} />)}
+        {live.map((f) => <motion.path key={f.from + f.to} d={curve(CENTRES[f.from], BUYERS[f.to])} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={draw} />)}
       </svg>
       {live.map((f) => { const a = CENTRES[f.from], b = BUYERS[f.to], dx = b.x - a.x, dy = b.y - a.y; if (Math.hypot(dx, dy) < 170) return null; const x = (a.x + b.x) / 2 - dy * 0.065, y = (a.y + b.y) / 2 + dx * 0.065; return <span key={'k' + f.from + f.to} className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-card px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-primary shadow-sm" style={{ left: `${x / 9}%`, top: `${y / 4.3}%` }}>{f.kg} kg</span> })}
       {buyers.map((b) => <span key={b.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${BUYERS[b.id].x / 9}%`, top: `${BUYERS[b.id].y / 4.3}%` }}><span className="block rounded-lg bg-deep px-2.5 py-1.5 text-[13px] leading-tight font-semibold whitespace-nowrap text-white shadow-sm">{b.name}<span className="block text-xs font-normal text-white/80 max-sm:hidden">{b.note}</span></span></span>)}
