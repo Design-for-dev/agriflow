@@ -6,8 +6,8 @@ import type { Invoice } from '@/store/derive'
 function build(v: Invoice) {
   const T: string[] = [], put = (x: number, y: number, s: string, b = false, z = 11) => T.push(`BT /${b ? 'B' : 'R'} ${z} Tf ${x} ${y} Td (${s.replace(/₹/g, 'Rs ').replace(/−/g, '-').replace(/’/g, "'").replace(/([()\\])/g, '\\$1')}) Tj ET`)
   put(50, 780, `Invoice ${v.id}`, true, 20); put(50, 758, 'Example from a design prototype. Not a real bill.', false, 10)
-  put(50, 720, `From: ${COOP_NAME}`); put(50, 703, `To: ${BUYERS.xyz.name}, ${PLACES[0].name}, ${PLACES[0].address}`)
-  put(50, 678, `Order ${v.order}, delivered ${day(v.day)}`); put(50, 661, v.paid ? `Paid on ${day(v.paid)}` : `Pay by ${day(v.due)}`, true)
+  put(50, 720, `From: ${COOP_NAME}`); put(50, 703, `To: ${BUYERS.amart.name}, ${PLACES[0].name}, ${PLACES[0].address}`)
+  put(50, 678, v.order ? `Order ${v.order}, delivered ${day(v.day)}` : `One bill for December, sent ${day(v.day)}`); put(50, 661, v.paid ? `Paid on ${day(v.paid)}` : `Pay by ${day(v.due)}`, true)
   let y = 622
   ;([['Item', 50], ['Accepted', 250], ['Price', 350], ['Total', 460]] as const).forEach(([s, x]) => put(x, y, s, true))
   v.lines.forEach((l) => { y -= 22; put(50, y, l.crop); put(250, y, `${l.kg} kg`); put(350, y, `${inr(l.price)} a kg`); put(460, y, inr(l.kg * l.price)) })

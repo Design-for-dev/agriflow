@@ -13,7 +13,7 @@ import { statusOf } from '@/store/derive'
 import { cartSum, firstDay } from './shop'
 
 export default function BuyerShell() {
-  const d = useApp(), n = Object.values(d.orders).filter((o) => o.buyer === 'xyz' && (statusOf(d, o.id, 'buyer').group === 'need' && o.plan.sent === 'buyer' && !o.plan.ans || (o.deliver === d.day && o.kind === 'choose' && !o.signed))).length
+  const d = useApp(), n = Object.values(d.orders).filter((o) => o.buyer === 'amart' && (statusOf(d, o.id, 'buyer').group === 'need' && o.plan.sent === 'buyer' && !o.plan.ans || (o.deliver === d.day && o.kind === 'choose' && !o.signed))).length
   return <RoleShell role="buyer" base="/buyer" person={BUYER_NAME} place="Grocery chain, Nashik" items={[
     { to: '/buyer', end: true, label: 'My orders', icon: PackageSearch, n },
     { to: '/buyer/order', label: 'Order produce', icon: ShoppingCart },

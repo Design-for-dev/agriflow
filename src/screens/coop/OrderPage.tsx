@@ -8,10 +8,11 @@ import { BUYERS, CENTRES, CENTRE_IDS, CROPS, type CentreId, type Crop } from '@/
 import { and, clock, day, inr, kg, list, low, plural, rel, sum, own } from '@/lib/format'
 import type { Mode } from '@/lib/planner'
 import { acceptIdea, askBuyer, coopSays, decideReject, payItself, setDraft, setPlan, startCollection, undoReject, useApp } from '@/store/store'
-import { buyerOf, heldBy, isBegun, ledger, good, linesFor, loadFor, loadsOf, onVan, orderKg, orderMoney, payDay, payFarmsDay, planOf, shorts, statusOf, stepsOf, weekOf } from '@/store/derive'
+import { buyerOf, heldBy, isBegun, ledger, good, linesFor, loadFor, loadsOf, onVan, orderKg, orderMoney, payDay, payFarmsDay, termsOf, planOf, shorts, statusOf, stepsOf, weekOf } from '@/store/derive'
 import { Choice, CropImage, DoneMark, Face, Fold, Kg, KgStepper, Money, Note, Page, PageHead, Pair, Panel, Section, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
 import { CentreMap } from '@/components/agri/map'
+import { Everyone } from '@/components/agri/ordertalk'
 import { Conversation } from '@/components/agri/talk'
 import { Confirm, Details } from '@/components/agri/panels'
 import { PhotoStrip } from '@/components/agri/photo'
@@ -19,7 +20,7 @@ import { cn } from '@/lib/utils'
 
 const NOTES: Record<string, Partial<Record<CentreId, string>>> = {
   '1054': { n: 'Mhasrul’s chillies come from one farm, about 10 kg a week.' },
-  '1055': { s: 'Sinnar lost 110 kg to rain.' }, '1036': { n: 'Niphad is nearer to FreshMart, but had only 90 kg.' },
+  '1055': { s: 'Sinnar lost 110 kg to rain.' },
   '1056': { e: 'The beans are a week late, now ready 25 to 31 Jan. No other centre grows them.' }, '1047': { n: 'Mhasrul is the only centre with 300 kg this week.' },
 }
 export const nameOf = (c: CentreId) => `${CENTRES[c].name} centre`
@@ -116,7 +117,7 @@ export default function OrderPage() {
       <Talk id={id} />
       <Details open={checks} onClose={() => setChecks(false)} title="What was ordered" sub={`${B}, ${kg(orderKg(o))} in total`} footer={<p className="text-sm text-muted-foreground">Up to {o.lines[0].tol}% small defects is fine. The centre and the collection team use the same list.</p>}>
         <ul className="divide-y">{o.lines.map((l) => <li key={l.crop} className="flex gap-3.5 py-4"><CropImage crop={l.crop} className="size-16" /><div className="flex-1"><div className="flex justify-between gap-3 font-semibold"><span>{l.crop}</span><span>{kg(l.kg)}</span></div><p className="text-sm text-muted-foreground">{list(l.checks)}. {l.size}.</p><p className="mt-1 text-sm">Buyer pays {inr(l.price)} a kg</p></div></li>)}</ul>
-        <div className="border-t pt-4"><p className="flex gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{B}, {o.buyer === 'xyz' ? d.places[o.place]?.address : 'Example address, Nashik district'}</p>{o.note && <p className="mt-3 text-sm">“{o.note}”</p>}</div>
+        <div className="border-t pt-4"><p className="flex gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{B}, {o.buyer === 'amart' ? d.places[o.place]?.address : 'Example address, Nashik district'}</p>{o.note && <p className="mt-3 text-sm">“{o.note}”</p>}</div>
         <AboutBuyer id={id} />
       </Details>
       <Confirm open={sure} onClose={() => setSure(false)} onYes={start} title={`Start collection: ${plural(p.jobs.length, 'centre')} will be told`} yes="Start collection"><p>{and(p.jobs.map((j) => `${CENTRES[j.centre].manager} at ${CENTRES[j.centre].name}`))} {p.jobs.length > 1 ? 'get their jobs' : 'gets the job'} now, and the stock is set aside for {B}. No other order can use it.</p></Confirm>
@@ -198,7 +199,7 @@ function Cash({ id }: { id: string }) {
   return (
     <div className="mt-2 border-t pt-2.5 text-sm">
       <div className="flex justify-between gap-3"><span className={cn('font-semibold', left < 0 && 'text-bad')}>{left >= 0 ? 'Enough cash for this' : 'Not enough cash for this'}</span><TextLink to="/co-op/money">See cash</TextLink></div>
-      <p className="text-muted-foreground">{inr(left)} left after paying the farms on {day(payFarmsDay(o))}.{low1 && d.day <= low1.day && low1.day > payFarmsDay(o) ? ` It runs ${inr(-low1.left)} short on ${day(low1.day)}.` : ''}</p>
+      <p className="text-muted-foreground">{inr(left)} left after paying the farms on {day(payFarmsDay(o))}.{low1 && d.day <= low1.day && low1.day > payFarmsDay(o) ? ` It runs ${inr(-low1.left)} short on ${day(low1.day)}.` : ''} {buyerOf(o)} pays by {day(payDay(o))}, {termsOf(o)} days after delivery.</p>
     </div>
   )
 }
@@ -246,17 +247,17 @@ function Look({ title, note, tone, children }: { title: string; note: string; to
 }
 function AboutBuyer({ id }: { id: string }) {
   const b = BUYERS[useApp().orders[id].buyer]
-  return <div className="mt-5 border-t pt-4"><h3 className="font-semibold">About {b.name}</h3><Pair k="Buys from us" v={b.since === 'First order' ? 'First order' : `For ${b.since}`} className="py-1.5" /><Pair k="How much" v={b.size} className="py-1.5" /><Pair k="Paid on time" v={b.paysOnTime} className="py-1.5" /><Pair k="Rejected some produce" v={b.rejected} className="py-1.5" /><TextLink to="/co-op/buyers" className="mt-1 inline-block">Compare all buyers</TextLink></div>
+  return <div className="mt-5 border-t pt-4"><h3 className="font-semibold">About {b.name}</h3><Pair k="Buys from us" v={`For ${b.since}`} className="py-1.5" /><Pair k="How much" v={b.size} className="py-1.5" /><Pair k="Paid on time" v={b.paysOnTime} className="py-1.5" /><Pair k="Rejected some produce" v={b.rejected} className="py-1.5" /><TextLink to="/co-op/buyers" className="mt-1 inline-block">Compare all buyers</TextLink></div>
 }
 function Talk({ id }: { id: string }) {
   const d = useApp(), o = d.orders[id], B = buyerOf(o), p = planOf(d, id)
   const cs = CENTRE_IDS.filter((c) => c === o.plan.c || o.toCentre[c]?.length || (isBegun(o) && p.jobs.some((j) => j.centre === c))).sort((a, b) => Number(b === o.plan.c) - Number(a === o.plan.c))
-  const [who, setWho] = useState<'buyer' | CentreId>(o.toBuyer.length || !cs.some((c) => o.toCentre[c]?.length) ? 'buyer' : cs[0]), w = who !== 'buyer' && !cs.includes(who) ? 'buyer' : who
+  const [who, setWho] = useState<'all' | 'buyer' | CentreId>('all'), w = who !== 'buyer' && who !== 'all' && !cs.includes(who) ? 'all' : who
   return (
     <Section title="Messages" className="mt-10 max-w-3xl">
-      <Segments label="Messages with" value={w} onChange={setWho} items={[{ id: 'buyer' as const, label: B, n: o.toBuyer.length || undefined }, ...cs.map((c) => ({ id: c, label: `${CENTRES[c].manager}, ${CENTRES[c].name}`, n: o.toCentre[c]?.length || undefined }))]} className="mb-3" />
-      <Conversation key={w} msgs={w === 'buyer' ? o.toBuyer : o.toCentre[w] ?? []} me={['coop']} names={{ buyer: B, ...Object.fromEntries(CENTRE_IDS.map((c) => [c, `${CENTRES[c].manager}, ${CENTRES[c].name}`])) }} today={d.day} label={w === 'buyer' ? B : CENTRES[w].manager} onSend={(t) => coopSays(id, w, t)} />
-      <p className="mt-2 text-sm text-muted-foreground">{w === 'buyer' ? 'Only the buyer sees these. The centres don’t.' : `Only ${CENTRES[w].name} centre sees these. The buyer doesn’t.`}</p>
+      <Segments label="Messages with" value={w} onChange={setWho} items={[{ id: 'all' as const, label: 'Everyone', n: o.all.length || undefined }, { id: 'buyer' as const, label: `Only ${B}`, n: o.toBuyer.length || undefined }, ...cs.map((c) => ({ id: c, label: `Only ${CENTRES[c].manager}`, n: o.toCentre[c]?.length || undefined }))]} className="mb-4" />
+      {w === 'all' ? <Everyone id={id} role="coop" max="max-h-[26rem]" /> : <><Conversation key={w} msgs={w === 'buyer' ? o.toBuyer : o.toCentre[w] ?? []} me={['coop']} names={{ buyer: B, ...Object.fromEntries(CENTRE_IDS.map((c) => [c, `${CENTRES[c].manager}, ${CENTRES[c].name}`])) }} today={d.day} label={w === 'buyer' ? B : CENTRES[w].manager} onSend={(t) => coopSays(id, w, t)} />
+      <p className="mt-2 text-sm text-muted-foreground">{w === 'buyer' ? 'Only the buyer sees these. The centres don’t.' : `Only ${CENTRES[w].name} centre sees these. The buyer doesn’t.`}</p></>}
     </Section>
   )
 }

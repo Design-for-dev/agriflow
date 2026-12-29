@@ -1,3 +1,5 @@
+import { BUYER_NAME } from './story'
+
 /** Every picture in the app. All are Unsplash photos, loaded by URL. */
 const u = (id: string) => (w: number, h = w) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`
 
@@ -36,6 +38,7 @@ export const PHOTO = {
 }
 
 export const FACE: Record<string, (w: number, h?: number) => string> = {
+  [BUYER_NAME]: PHOTO.shelves,
   Suresh: u('1773235767308-fd0ce35e6dfc'),
   Lakshmi: u('1609848350757-252557c83136'),
   Harish: u('1705866000578-b3539e588f46'),

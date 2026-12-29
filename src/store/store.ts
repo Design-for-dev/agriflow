@@ -1,14 +1,16 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { BUYERS, CENTRES, CROPS, FARM_CAN, type CentreId, type Crop, type Farmer, type Role } from '@/data/story'
+import { BUYERS, CENTRES, CROPS, FARM_CAN, type BuyerId, type CentreId, type Crop, type Farmer, type Role } from '@/data/story'
 import { baseRule, blankOrder, fresh, line } from '@/data/start'
 import { newPlan, type BuyerAnswer, type PlanState } from '@/lib/planner'
-import { and, cap, day as fday, inr, kg as fkg, low, sum } from '@/lib/format'
-import type { Data, FarmLine, Load, Msg, Order } from './types'
+import { and, cap, clock, day as fday, inr, kg as fkg, low, sum } from '@/lib/format'
+import { SURVEY } from '@/data/farms'
+import { farmNames } from './farms'
+import type { Data, FarmLine, Load, Msg, Order, SurveyHow } from './types'
 import { allItems, answer, askSuresh, bot, catchUp, flow, flush, loadVars, startChat, tellSuresh, tellWeight, tellWeightFor } from './chat'
-import { buyerOf, collectDay, collectTrips, deliveryTrips, farmsFor, good, isBegun, jobHere, linesFor, loadFor, needHere, onVan, payDay, payFarmsDay, planOf, runsHere, saved, shareReady, shorts, statusOf } from './derive'
+import { buyerOf, collectDay, collectTrips, deliveryTrips, etaOf, farmsFor, good, isBegun, jobHere, linesFor, loadFor, needHere, onVan, payDay, payFarmsDay, planOf, runsHere, saved, shareReady, shorts, statusOf } from './derive'
 
-export const useApp = create<Data>()(persist(() => fresh(), { name: 'agriflow-demo', version: 3, migrate: () => fresh() }))
+export const useApp = create<Data>()(persist(() => fresh(), { name: 'agriflow-demo', version: 4, migrate: () => fresh() }))
 export const now = () => useApp.getState()
 saved.add(now())
 useApp.subscribe((s) => { saved.add(s) })
@@ -23,6 +25,9 @@ export function mut(fn: (d: Data) => void, minutes = 3) {
 }
 const msg = (d: Data, from: Msg['from'], text: string): Msg => ({ from, text, day: d.day, at: d.clock })
 const toBuyer = (d: Data, o: Order, from: 'coop' | 'buyer', text: string) => { o.toBuyer.push(msg(d, from, text)) }
+/** Everyone on the order reads this: the buyer, Meera, the centre and the van. Farms are never named here. */
+const tell = (d: Data, o: Order, from: Msg['from'], text: string) => { o.all.push(msg(d, from, text)) }
+const missing = (d: Data, o: Order) => { const s = shorts(d, o); return { kg: sum(s.map((x) => x.kg)), text: and(s.map((x) => `${fkg(x.kg)} of ${low(x.crop)}`)) } }
 const toCentre = (d: Data, o: Order, c: CentreId, from: 'coop' | CentreId, text: string) => { (o.toCentre[c] ??= []).push(msg(d, from, text)) }
 export const DAYS = [13, 14, 15, 18, 21, 22, 36]
 const START: Record<number, number> = { 13: 555, 14: 415, 15: 440, 18: 540, 21: 415, 22: 490, 36: 600 }
@@ -54,9 +59,9 @@ function placeInto(d: Data) {
     id = d.orders['1054'] ? String(Math.max(1056, ...ids) + 1) : '1054'
     // Biggest first, the way it was agreed on the co-op's screen
     const order: Crop[] = ['Cauliflower', 'Potatoes', 'Carrots', 'Green chillies', 'Tomatoes', 'Onions', 'Cabbage', 'Beans', 'Okra']
-    const o = blankOrder(id, 'xyz', 'n', c.deliver, order.filter((k) => c.qty[k]).map((k) => line(k, c.qty[k]!, c.over[k] ?? d.rules[k] ?? baseRule(k))), d.day, d.day === 13 && id === '1054' ? 560 : d.clock, { kind: 'choose', started: null, accepted: null, place: c.place, note: c.note })
+    const o = blankOrder(id, 'amart', 'n', c.deliver, order.filter((k) => c.qty[k]).map((k) => line(k, c.qty[k]!, c.over[k] ?? d.rules[k] ?? baseRule(k))), d.day, d.day === 13 && id === '1054' ? 560 : d.clock, { kind: 'choose', started: null, accepted: null, place: c.place, note: c.note, terms: c.terms })
     o.centre = bestCentre(d, o); o.plan = newPlan(o.centre)
-    if (c.note.trim()) o.toBuyer.push({ from: 'buyer', text: c.note.trim(), day: d.day, at: o.placedAt })
+    if (c.note.trim()) o.all.push({ from: 'buyer', text: c.note.trim(), day: d.day, at: o.placedAt })
     d.orders[id] = o
     d.clock = Math.max(d.clock, o.placedAt)
   }
@@ -65,7 +70,7 @@ function placeInto(d: Data) {
     d.lows.push({ id: lid, lots: low1.map(([k, n]) => { const l = d.lots.find((x) => x.id === k)!; l.left -= n; return { lot: k, crop: l.crop, kg: n, price: l.price } }), placed: d.day, at: d.clock, deliver: Math.max(15, d.day + 2) })
     if (!id) id = lid
   }
-  d.cart = { qty: {}, low: {}, deliver: Math.max(c.deliver, d.day + 7), place: c.place, note: '', over: {} }
+  d.cart = { qty: {}, low: {}, deliver: Math.max(c.deliver, d.day + 7), place: c.place, note: '', terms: 14, over: {} }
   return id
 }
 function bestCentre(d: Data, o: Order): CentreId {
@@ -76,6 +81,8 @@ function bestCentre(d: Data, o: Order): CentreId {
   return c
 }
 export const placeOrder = () => { let id = ''; mut((d) => { id = placeInto(d) }); return id }
+/** Anyone on the order can write to everyone else on it. */
+export const everyoneSays = (id: string, from: Msg['from'], text: string) => mut((d) => tell(d, d.orders[id], from, text))
 export const buyerSays = (id: string, text: string) => mut((d) => toBuyer(d, d.orders[id], 'buyer', text))
 export const buyerAnswers = (id: string, ans: BuyerAnswer, more: { altDay?: number; swap?: Crop } = {}) => mut((d) => {
   const o = d.orders[id], p = planOf(d, id); o.plan.ans = ans; Object.assign(o.plan, more)
@@ -91,7 +98,7 @@ export const buyerAnswers = (id: string, ans: BuyerAnswer, more: { altDay?: numb
 })
 export const undoAnswer = (id: string) => mut((d) => { const o = d.orders[id]; if (o.plan.go) return; o.plan.ans = ''; o.toBuyer.pop() }, 0)
 export const setRule = (crop: Crop, r: Data['rules'][Crop] | null) => mut((d) => { if (r) d.rules[crop] = r; else delete d.rules[crop] }, 0)
-export const vanArrives = (id: string) => mut((d) => { const o = d.orders[id]; if (o.arrived == null) { o.arrived = 505 + (o.lateBy ?? 0); d.clock = Math.max(d.clock, o.arrived) } })
+export const vanArrives = (id: string) => mut((d) => { const o = d.orders[id]; if (o.arrived == null) { o.arrived = etaOf(d, o); d.clock = Math.max(d.clock, o.arrived) } })
 export const checkItem = (id: string, crop: string, a: Partial<Order['arrival'][string]>) => mut((d) => {
   const o = d.orders[id]; if (o.arrived == null) { o.arrived = 505; d.clock = Math.max(d.clock, 505) }
   o.arrival[crop] = { state: '', kg: 0, why: '', photo: false, ...o.arrival[crop], ...a }
@@ -100,6 +107,8 @@ export const confirmDelivery = (id: string) => mut((d) => receive(d, d.orders[id
 function receive(d: Data, o: Order) {
   o.received = { day: d.day, at: d.clock }
   Object.entries(o.arrival).forEach(([crop, a]) => { if (a?.state === 'bad') o.rejects.push({ crop: crop as Crop, kg: a.kg, why: a.why, at: d.clock, day: d.day }) })
+  const bad = o.rejects.filter((r) => r.day === d.day), got = sum(onVan(d, o.id).map((l) => l.kg)) - sum(bad.map((r) => r.kg))
+  tell(d, o, 'buyer', bad.length ? `We accepted ${fkg(got)}. We rejected ${and(bad.map((r) => `${fkg(r.kg)} of ${low(r.crop)} (${low(r.why)})`))}.` : `We checked everything and accepted all ${fkg(got)}. Thank you.`)
 }
 export const signContract = (id: string, name: string) => mut((d) => { d.orders[id].signed = name })
 export const askInvoice = (inv: string, about: string, text: string) => mut((d) => { d.invoiceQ[inv] = { about, text, day: d.day } })
@@ -121,6 +130,7 @@ function begin(d: Data, o: Order) {
   // Nothing is ready on the day asked for, so the whole order moves to the first later harvest
   if (!p.parts.some((x) => !x.later) && p.parts[0]) { o.deliver = p.parts[0].day; p = planOf(d, o.id) }
   if (!wasRunning) { o.accepted = null; o.farms = [] }
+  if (p.jobs.length) tell(d, o, 'coop', `${and(p.jobs.map((j) => CENTRES[j.centre].manager))} ${p.jobs.length > 1 ? 'are' : 'is'} getting this order ready for ${fday(o.deliver)}. We write here if anything changes.`)
   p.jobs.forEach((j) => {
     const what = j.steps.map((s) => `By ${fday(s.by)}: ${low(s.what)}${s.detail ? ` (${low(s.detail)})` : ''}`).join('. ')
     toCentre(d, o, j.centre, 'coop', `New job for order ${o.id}, ${buyerOf(o)}. ${wasRunning ? '' : 'Choose your farms and ask them. Call anyone who doesn’t reply. '}${what}.`)
@@ -165,6 +175,7 @@ export const undoLot = (id: string) => mut((d) => { const l = d.lots.find((x) =>
 export const decideReject = (id: string, crop: Crop, what: 'lower' | 'loss', price: number, n: number) => mut((d) => {
   const o = d.orders[id], r = o.rejects.find((x) => x.crop === crop && !x.decision); if (!r) return
   r.decision = what
+  tell(d, o, 'coop', `We checked the ${fkg(r.kg)} of ${low(crop)} that came back. You are not billed for it.`)
   const near = planOf(d, id).near
   if (what === 'lower') d.lots.push({ id: 'R' + id + crop[0], crop, kg: n, left: n, price, flaw: r.why, why: `It is firm and good to eat, with some ${low(r.why)}. It came back from another delivery and was checked again at ${CENTRES[near].name} centre.`, centre: near, order: id, status: 'listed', day: d.day })
 })
@@ -184,27 +195,37 @@ export const acceptJob = (id: string, list: Choice[]) => mut((d) => {
   o.accepted = { day: d.day, at: d.clock }
   o.farms = list.map((c): FarmLine => ({ farm: c.farm, crop: c.crop, kg: c.kg, ans: '', told: !c.backup, ...(c.backup ? { backup: true } : { asked: d.clock }) }))
   toCentre(d, o, 'n', 'n', `I accepted the job and asked ${o.farms.filter((f) => !f.backup).length} farms.`)
+  tell(d, o, 'n', 'I have asked our farms. You hear from me when they have all said yes.')
   const s = o.farms.find((f) => f.farm === 'Suresh' && !f.backup); if (s) askSuresh(d, id, s.crop, s.kg)
 })
 /** A farm's answer, in the app or on a call. */
 export const farmAnswers = (id: string, farm: Farmer, crop: Crop, ans: 'yes' | 'no', n?: number) => mut((d) => {
   const o = d.orders[id], f = o?.farms.find((x) => x.farm === farm && x.crop === crop); if (!f || (f.ans && f.ans === ans)) return
+  const was = missing(d, o).kg
   f.ans = ans; f.told = true; if (n !== undefined) f.kg = n
   f.answeredAt = d.clock
   if (f.backup) f.called = ans === 'yes'
   if (farm === 'Suresh') { const q = [...d.chat.items, ...d.chat.queue].reverse().find((i) => i.t === 'bot' && i.n === 'g_ask' && i.v.order === id && !i.done); if (q && q.t === 'bot') { flush(d); q.done = true; d.chat.items.push({ t: 'me', n: 'g_ask', j: ans === 'yes' ? 0 : 2, v: q.v, d: d.day, at: d.clock }, bot(ans === 'yes' ? 'g_done' : 'g_no', { ...q.v, a: f.kg * CROPS[crop].farm, kg: f.kg }, d.day, d.clock + 1)) } }
+  covers(d, o, was)
   sure(d, o)
 }, 2)
+/** Tells everyone when produce goes missing, and when it is found. */
+function covers(d: Data, o: Order, was: number) {
+  const m = missing(d, o)
+  if (m.kg > was) tell(d, o, 'n', `One farm can’t give what was planned, so ${m.text} is missing. I am calling other farms now.`)
+  else if (m.kg < was) tell(d, o, 'n', m.kg ? `Another farm gives ${fkg(was - m.kg)}. ${m.text.replace(/^./, (x) => x.toUpperCase())} is still missing.` : `Other farms cover the ${fkg(was)}. Your order is complete again.`)
+}
 function sure(d: Data, o: Order) {
   if (!o.confirmedAt && statusOf(d, o.id).step >= 3) {
     o.confirmedAt = { day: d.day, at: d.clock }
-    toBuyer(d, o, 'coop', `Our farms have said yes. Order ${o.id} is confirmed for ${fday(o.deliver)}.`)
+    tell(d, o, 'coop', `Our farms have said yes. The order is confirmed for ${fday(o.deliver)}.`)
   }
 }
 /** Calls a farm that was not asked before, to cover what is missing. */
 export const addFarm = (id: string, farm: Farmer, crop: Crop, n: number, ans: 'yes' | 'no') => mut((d) => {
-  const o = d.orders[id], f = o.farms.find((x) => x.farm === farm && x.crop === crop)
+  const o = d.orders[id], f = o.farms.find((x) => x.farm === farm && x.crop === crop), was = missing(d, o).kg
   if (f) { f.ans = ans; f.told = true; f.backup = true; f.called = ans === 'yes'; if (ans === 'yes') f.kg = n } else o.farms.push({ farm, crop, kg: n, ans, told: true, backup: true, called: ans === 'yes' })
+  covers(d, o, was)
   sure(d, o)
 })
 export const tellMeera = (id: string, text: string) => mut((d) => { const o = d.orders[id]; o.toldCoop = true; toCentre(d, o, 'n', 'n', text) })
@@ -215,6 +236,7 @@ export const approveTrip = (key: string) => mut((d) => {
 export const undoTrip = (key: string) => mut((d) => { delete d.trips[key] }, 0)
 export const setTrouble = (day: number, t: Data['trouble'][number]) => mut((d) => {
   d.trouble[day] = t
+  if (t.kind && t.kind !== 'del') Object.values(d.orders).filter((o) => o.accepted && collectDay(o) === day && o.collected == null && runsHere(d, o)).forEach((o) => tell(d, o, 'arun', `${t.kind === 'late' ? `I am ${t.min === 60 ? '1 hour' : `${t.min ?? 30} minutes`} late on the pickups.` : t.kind === 'van' ? 'The van broke down, so another van is coming.' : 'A farmer was not there, so I am sorting it out with Farah.'} Your delivery on ${fday(o.deliver)} does not change.`))
   if (day === 14 && d.day === 14) {
     if (t.kind === 'late') tellSuresh(d, 'vl', { m: t.min ?? 30 })
     if (t.kind === 'van' && t.fix) tellSuresh(d, 'vb', { t: t.fix === 'v2' ? '10:45' : '8:30' })
@@ -274,18 +296,21 @@ export const sendLoad = (c: CheckIn, by: Load['by'] = 'Arun') => mut((d) => addL
 function addLoad(d: Data, c: CheckIn, by: Load['by'], at = d.clock, auto = false) {
   const id = `K${c.order}${c.farm}${c.crop}${d.loads.filter((l) => l.order === c.order && l.farm === c.farm).length}`
   d.loads.push({ id, order: c.order, farm: c.farm, crop: c.crop, day: d.day, at, by, weighed: c.weighed, bad: c.bad, why: c.bad ? c.why : '', answers: c.answers, ok: c.farm === 'Suresh' && !auto ? '' : 'yes', keep: '', check: auto ? 'ok' : '', lot: '', note: c.bad ? `${cap(c.why)}. Firm, and good for cooking this week.` : '' })
+  if (c.bad && d.orders[c.order]) tell(d, d.orders[c.order], 'arun', `I kept ${fkg(c.bad)} of ${low(c.crop)} apart at the farm. ${c.bad > 1 ? 'They were' : 'It was'} ${low(c.why || 'not good enough')}, so ${c.bad > 1 ? 'they do' : 'it does'} not go in your order.`)
   if (c.farm === 'Suresh') { if (c.order === '1042') { catchUp(d, 2); tellWeight(d) } else tellWeightFor(d, id) }
   return id
 }
 export const retakePhoto = (id: string) => mut((d) => { const l = d.loads.find((x) => x.id === id)!; l.check = 'retaken' })
 export const unload = (day: number) => mut((d) => { finishCollect(d, day) })
 function finishCollect(d: Data, day: number) {
-  Object.values(d.orders).forEach((o) => { if (collectDay(o) === day && o.accepted && o.collected == null && runsHere(d, o) && !shareReady(d, o)) o.collected = day })
+  Object.values(d.orders).forEach((o) => { if (collectDay(o) === day && o.accepted && o.collected == null && runsHere(d, o) && !shareReady(d, o)) { o.collected = day; const n = sum(onVan(d, o.id).map((l) => l.kg)), all = Math.max(n, sum(o.lines.map((l) => l.kg)) - sum(planOf(d, o.id).parts.filter((p) => p.later).flatMap((p) => p.items.map((x) => x.kg)))); tell(d, o, 'arun', n < all ? `${fkg(n)} of ${fkg(all)} is collected and checked. It comes on ${fday(o.deliver)}.` : `All ${fkg(n)} is collected and checked. It comes on ${fday(o.deliver)}.`) } })
 }
-export const setOut = (day: number) => mut((d) => { Object.values(d.orders).forEach((o) => { if (o.deliver === day && o.left == null && o.collected != null) { o.left = d.clock; toBuyer(d, o, 'coop', 'The van has left. We expect it at about 8:25 am.') } }) })
-export const dropArrived = (id: string) => mut((d) => { const o = d.orders[id]; o.arrived = Math.max(d.clock, 500); toBuyer(d, o, 'coop', 'The van has arrived. Please check it within two hours.') })
+export const setOut = (day: number) => mut((d) => { Object.values(d.orders).forEach((o) => { if (o.deliver === day && o.left == null && o.collected != null) { o.left = d.clock; tell(d, o, 'arun', `The van has left. I will be there at about ${clock(etaOf(d, o))}.`) } }) })
+export const dropArrived = (id: string) => mut((d) => { const o = d.orders[id]; o.arrived = Math.max(d.clock, 500); tell(d, o, 'arun', 'I have arrived. Please check it within two hours.') })
+/** The van is late on the way to a buyer. Everyone gets the new time at once. */
+export const runLate = (id: string, min: number) => mut((d) => { const o = d.orders[id]; o.lateBy = (o.lateBy ?? 0) + min; tell(d, o, 'arun', `I am about ${min === 60 ? '1 hour' : `${min} minutes`} late because of traffic. I will be there at about ${clock(etaOf(d, o))}.`) })
 export const dropDone = (id: string) => mut((d) => { const o = d.orders[id]; if (!o.received) { onVan(d, id).forEach((l) => { o.arrival[l.crop] ??= { state: 'ok', kg: 0, why: '', photo: false } }); receive(d, o); o.signed = buyerOf(o) } })
-export const staffReject = (id: string, crop: Crop, s: NonNullable<Order['rejects'][number]['staff']>) => mut((d) => { d.orders[id].rejects.find((x) => x.crop === crop)!.staff = s })
+export const staffReject = (id: string, crop: Crop, s: NonNullable<Order['rejects'][number]['staff']>) => mut((d) => { const o = d.orders[id]; o.rejects.find((x) => x.crop === crop)!.staff = s; tell(d, o, 'arun', `I took photos too, and I am bringing the ${fkg(s.kg)} back.`) })
 
 /* ---------- farmer ---------- */
 export const chatOpen = () => mut((d) => { startChat(d); d.chat.opened = true; flush(d); flow(d) }, 0)
@@ -302,7 +327,17 @@ export const chatPlay = (from: 'start' | 'next') => mut((d) => {
   if (from === 'start') { d.chat = { ...fresh().chat, opened: true }; const f = d.orders['1042'].farms.find((x) => x.farm === 'Suresh')!; if (!d.loads.some((l) => l.order === '1042')) { f.ans = 'yes'; f.kg = 40 } startChat(d); return }
   flush(d)
 }, 0)
-export const saveHarvest = (k: string, p: { a: number; e: number; kg: number }) => mut((d) => { d.chat.plans[k] = p })
+export const saveHarvest = (k: string, p: { a: number; e: number; kg: number }) => mut((d) => { d.chat.plans[k] = p; answered(d, 'Suresh', 'In the app') })
+const answered = (d: Data, farm: string, how: SurveyHow) => { d.survey[farm] = { day: d.day, how } }
+/** A farm’s answer to the monthly survey. Each crop is saved the same way as a crop check. */
+export const saveSurvey = (farm: string, how: SurveyHow, crops: Record<string, string> = {}) => mut((d) => { Object.assign(d.crops, crops); answered(d, farm, how) })
+export const setCredit = (b: BuyerId, days: number) => mut((d) => { d.credit[b] = days; if (b === 'amart') d.cart.terms = Math.min(d.cart.terms, days) }, 0)
+export interface NewOrder { buyer: BuyerId; deliver: number; items: { crop: Crop; kg: number }[] }
+/** Orders read from a spreadsheet. They wait for Meera to choose a centre, like any new order. */
+export const addOrders = (list: NewOrder[]) => { const ids: string[] = []; mut((d) => { list.forEach((n) => {
+  const id = String(Math.max(1056, ...Object.keys(d.orders).map(Number)) + 1), o = blankOrder(id, n.buyer, 'n', n.deliver, n.items.map((x) => line(x.crop, x.kg)), d.day, d.clock, { kind: 'choose', started: null, accepted: null })
+  o.centre = bestCentre(d, o); o.plan = newPlan(o.centre); d.orders[id] = o; ids.push(id)
+}) }); return ids }
 export const setLang = (l: 0 | 1 | 2) => mut((d) => { d.lang = l }, 0)
 export const setVoice = (v: boolean) => mut((d) => { d.voice = v }, 0)
 export const lakshmiSays = (n: number) => mut((d) => { const f = d.orders['1042'].farms.find((x) => x.farm === 'Lakshmi')!; if (d.day > 13) return; f.kg = n || 30; f.ans = n ? 'yes' : 'no' })
@@ -324,7 +359,7 @@ export function goTo(day: number) {
   }, 0)
 }
 function endOf(d: Data, next: number, say: (who: string, text: string) => void) {
-  const B = BUYERS.xyz.name
+  const B = BUYERS.amart.name
   if (!d.orders['1054']) { placeInto(d); say(B, 'placed order 1054') }
   // Tasks that belong to 13 January
   if (d.day === 13) {
@@ -334,13 +369,14 @@ function endOf(d: Data, next: number, say: (who: string, text: string) => void) 
     d.lots.filter((l) => l.status === 'asked').forEach((l) => { l.status = 'listed'; const x = d.loads.find((y) => y.id === l.load); if (x) x.lot = 'listed'; say('Meera', `listed ${fkg(l.kg)} of ${low(l.crop)} at a lower price`) })
     const r = d.orders['1036'].rejects[0]
     if (!r.suggest) r.suggest = 'lower'
-    if (!r.decision) { r.decision = 'lower'; d.lots.push({ id: 'R1036C', crop: 'Cauliflower', kg: 8, left: 8, price: 18, flaw: 'Brown spots', why: 'It is firm and good to eat, with some brown spots. It came back from another delivery and was checked again at Niphad centre.', centre: 'p', order: '1036', status: 'listed', day: 13 }); say('Meera', 'listed 8 kg of cauliflower at a lower price') }
+    if (!r.decision) { r.decision = 'lower'; d.lots.push({ id: 'R1036C', crop: 'Cauliflower', kg: 8, left: 8, price: 18, flaw: 'Brown spots', why: 'It is firm and good to eat, with some brown spots. It came back from another delivery and was checked again at Mhasrul centre.', centre: 'n', order: '1036', status: 'listed', day: 13 }); say('Meera', 'listed 8 kg of cauliflower at a lower price') }
     const q = d.questions[0]; if (!q.status) { q.status = 'keep'; q.reason = 'The farm scale, the centre scale and the photos all show 48 kg.'; say('Farah', 'kept Lakshmi’s weight at 48 kg, with the photos') }
     if (d.orders['1042'].accepted && shorts(d, d.orders['1042']).length && !isBegun(d.orders['1042'])) {
       const o = d.orders['1042']
-      let left = 33 - sum(o.farms.filter((f) => f.called).map((f) => f.kg)); const names: string[] = []
+      const was = missing(d, o).kg; let left = 33 - sum(o.farms.filter((f) => f.called).map((f) => f.kg)); const names: string[] = []
       for (const n of ['Anita', 'Mohan', 'Joseph'] as Farmer[]) { const f = o.farms.find((x) => x.farm === n)!; if (left > 0 && !f.told) { f.kg = Math.min(f.kg, left); f.ans = 'yes'; f.told = true; f.called = true; left -= f.kg; names.push(n) } }
       if (names.length) say('Farah', `called ${and(names)}, who cover the missing tomatoes`)
+      covers(d, o, was)
       sure(d, o)
     }
     if (d.ideas.early === 'asked') d.ideas.early = 'no'
@@ -362,7 +398,7 @@ function endOf(d: Data, next: number, say: (who: string, text: string) => void) 
     if (o.accepted && runsHere(d, o)) sure(d, o)
     if (o.id !== '1042' && o.accepted && left() <= 2 && shorts(d, o).length) cover(d, o, say)
     if (left() <= 3) o.check2 = true
-    if (!runsHere(d, o) && !o.confirmedAt && next >= confirmDay(o)) { o.confirmedAt = { day: confirmDay(o), at: 970 }; if (o.kind === 'choose' && isBegun(o)) toBuyer(d, o, 'coop', `Our farms have said yes. Order ${id} is confirmed for ${fday(o.deliver)}.`) }
+    if (!runsHere(d, o) && !o.confirmedAt && next >= confirmDay(o)) { o.confirmedAt = { day: confirmDay(o), at: 970 }; if (o.kind === 'choose' && isBegun(o)) tell(d, o, 'coop', `Our farms have said yes. The order is confirmed for ${fday(o.deliver)}.`) }
   }
   // Pickups and deliveries up to the next day
   for (let t = d.day; t < next; t++) {
@@ -390,7 +426,9 @@ function endOf(d: Data, next: number, say: (who: string, text: string) => void) 
 const confirmDay = (o: Order) => Math.min(o.deliver - 6, Math.max(o.placed + 3, 14))
 function settleSuresh(d: Data) { flush(d); const q = d.chat.items.find((i) => i.t === 'bot' && i.n === 'g_ask' && !i.done); if (q && q.t === 'bot') { q.done = true; d.chat.items.push({ t: 'me', n: 'g_ask', j: 0, v: q.v, d: d.day, at: d.clock }, bot('g_done', { ...q.v, a: Number(q.v.kg) * Number(q.v.p) }, d.day, d.clock + 1)) } }
 function cover(d: Data, o: Order, say: (w: string, t: string) => void) {
+  const was = missing(d, o).kg
   shorts(d, o).forEach((s) => { const f = o.farms.find((x) => x.crop === s.crop && x.backup && !x.called); if (f) { f.kg = Math.min(f.kg, s.kg); f.told = true; f.ans = 'yes'; f.called = true; say('Farah', `called ${f.farm} for ${fkg(f.kg)} of ${low(f.crop)}`) } })
+  covers(d, o, was)
 }
 /** AgriFlow's suggestion for a job: the ordered kilos plus 10%, and a backup where a crop often falls short. */
 export function suggestFarms(d: Data, id: string): Choice[] {
@@ -412,8 +450,9 @@ function acceptDefault(d: Data, o: Order) {
 function morning(d: Data) {
   if (d.day >= 14) catchUp(d, 2)
   if (d.day >= 15) catchUp(d, 3)
+  if (d.day > SURVEY.by) farmNames(d).filter((f) => !d.survey[f]).forEach((f) => { d.survey[f] = { day: SURVEY.by, how: 'By phone' } })
   Object.values(d.orders).forEach((o) => {
-    if (o.deliver === d.day && o.kind !== 'done') { o.collected ??= collectDay(o); if (o.buyer === 'xyz') { o.left = 455; o.lateBy = 0; toBuyer(d, o, 'coop', 'The van has left. We expect it at about 8:25 am.') } }
+    if (o.deliver === d.day && o.kind !== 'done') { o.collected ??= collectDay(o); if (o.buyer === 'amart' && o.kind === 'choose') { o.left = 455; o.lateBy = 0; tell(d, o, 'arun', `The van has left. I will be there at about ${clock(etaOf(d, o))}.`) } }
     if (o.farmsPaid === d.day) d.loads.filter((l) => l.order === o.id && l.farm === 'Suresh').forEach((l) => { if (o.id === '1042') flow(d); else tellSuresh(d, 'g_paid', { crop: l.crop, g: good(l), a: good(l) * CROPS[l.crop].farm }) })
   })
   d.loads.filter((l) => l.farm === 'Suresh' && l.order && d.orders[l.order].farmsPaid && d.orders[l.order].farmsPaid! < d.day && l.order !== '1042' && !allItems(d).some((i) => i.t === 'bot' && i.n === 'g_paid' && i.v.crop === l.crop)).forEach((l) => { const day = d.orders[l.order!].farmsPaid!; if (day > 13) d.chat.queue.push({ t: 'day', d: day }, bot('g_paid', { crop: l.crop, g: good(l), a: good(l) * CROPS[l.crop].farm }, day, 660)) })

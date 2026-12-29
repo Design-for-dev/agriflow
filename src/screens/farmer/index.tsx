@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { Check, Globe, MessageCircle, Phone, PhoneOff, Play, Sprout, Volume2, Wallet } from 'lucide-react'
@@ -48,7 +48,7 @@ export default function FarmerShell() {
             {TABS.map(([to, k, I]) => { const on = pathname === to || (to !== '/farmer' && pathname.startsWith(to)); return <button key={to} type="button" aria-current={on ? 'page' : undefined} onClick={() => void go(to)} className={cn('press focus-ring relative flex h-14 items-center justify-center gap-2 text-[15px] font-semibold opacity-75', on && 'opacity-100')}><I className="size-[21px]" />{L(k)}{on && <motion.span layoutId="farm-tab" transition={base} className="absolute inset-x-3 bottom-0 h-1 rounded-t-full bg-white" />}</button> })}
           </nav>
         </header>
-        <Outlet />
+        <Suspense fallback={<div className="min-h-[60vh]" />}><Outlet /></Suspense>
       </div>
       <LangSheet open={lang} onClose={() => setL(false)} />
       {call && <Ringing onEnd={() => setCall(false)} />}

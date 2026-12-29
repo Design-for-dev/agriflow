@@ -26,8 +26,8 @@ export default function Presentation() {
   const [playing, setPlaying] = useState(!still && !film), [speed, setSpeed] = useState(1), [cc, setCc] = useState(true), [panel, setPanel] = useState<'' | 'chapters' | 'sources'>(''), [full, setFull] = useState(false), [idle, setIdle] = useState(false), [ended, setEnded] = useState(false)
   const t = useRef(+(q.get('t') ?? 0)), stalled = useRef(0), video = useRef<HTMLVideoElement>(null), root = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null)
   const s = list[Math.min(i, list.length - 1)]
-  // Only the short version has a voice so far. Browsers may refuse sound until the person has pressed something.
-  const voiced = short && !film, audio = useRef<HTMLAudioElement>(null), late = useRef(0), [sound, setSound] = useState(true), [blocked, setBlocked] = useState(false), loud = sound && !blocked
+  // Both versions have a voice. Browsers may refuse sound until the person has pressed something.
+  const voiced = !film, voice = `${import.meta.env.BASE_URL}voice/${short ? 'short' : 'full'}.m4a`, audio = useRef<HTMLAudioElement>(null), late = useRef(0), [sound, setSound] = useState(true), [blocked, setBlocked] = useState(false), loud = sound && !blocked
   const speaker = () => { if (blocked) { setBlocked(false); setSound(true) } else setSound((x) => !x) }
 
   /** Set the parts of the scene that depend on time. */
@@ -130,7 +130,7 @@ export default function Presentation() {
           </AnimatePresence>
         </div>}
         {ahead && <video key={ahead} src={`${import.meta.env.BASE_URL}clips/${ahead}.mp4`} preload="auto" muted className="hidden" />}
-        {voiced && <audio ref={audio} src={`${import.meta.env.BASE_URL}voice/short.m4a`} preload="auto" />}
+        {voiced && <audio key={voice} ref={audio} src={voice} preload="auto" />}
         {voiced && blocked && playing && <Button type="button" onClick={(e) => { e.stopPropagation(); setBlocked(false); setSound(true) }} className="absolute bottom-5 left-1/2 h-12 -translate-x-1/2 gap-2 rounded-full bg-white px-6 text-base font-semibold text-deep shadow-lg hover:bg-leaf-soft [&_svg]:size-5"><Volume2 />Turn on sound</Button>}
       </div>
       {!film && (

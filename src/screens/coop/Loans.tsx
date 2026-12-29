@@ -4,10 +4,10 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { LENDERS } from '@/data/story'
+import { BUYERS, LENDERS } from '@/data/story'
 import { day, inr, own, plural, sum } from '@/lib/format'
 import { addLoan, useApp } from '@/store/store'
-import { invoicesOf, ledger } from '@/store/derive'
+import { BILL, invoicesOf, ledger } from '@/store/derive'
 import type { Loan } from '@/store/types'
 import { Choice, Money, Page, PageHead, Pair, Section, StatusBadge } from '@/components/agri/bits'
 import { Details } from '@/components/agri/panels'
@@ -37,29 +37,28 @@ export default function Loans() {
           : <><Pair k="Borrowed" v={inr(cur.amount)} /><Pair k="Interest" v={inr(cur.cost ?? 0)} /><Pair k="Total to pay back" v={inr(cur.amount + (cur.cost ?? 0))} strong /><Pair k="Pay back by" v={day(cur.back!)} /><Pair k="Paid back from" v={cur.against} /></>)}
         <p className="mt-6 text-sm text-muted-foreground">Example lender and figures.</p>
       </Details>
-      <NewLoan open={q.has('new')} onClose={() => setQ({}, { replace: true })} />
+      <NewLoan open={q.has('new')} pick={q.get('new') ?? ''} onClose={() => setQ({}, { replace: true })} />
     </Page>
   )
 }
 
 /** Borrow against a contract a buyer has signed. */
-function NewLoan({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const d = useApp(), go = useNavigate(), L = ledger(d), low = L.low.find((x) => x.day >= d.day), city = L.days.flatMap((x) => x.rows).find((r) => r.id === 'city20')?.day ?? 20
-  const fresh = invoicesOf(d, 'fresh').find((i) => !i.paid), xyz = invoicesOf(d).find((i) => !i.paid)
-  const C = [...(d.day < city ? [{ who: 'CityFresh Stores', v: 210000, pays: city, note: 'Paid on time, 17 of 18' }] : []), ...(fresh ? [{ who: 'FreshMart Grocers', v: fresh.total, pays: fresh.due, note: 'Paid on time, 15 of 24' }] : []), ...(xyz ? [{ who: 'XYZ', v: xyz.total, pays: xyz.due, note: 'First order' }] : [])]
-  const [k, setK] = useState(0), c = C[k] ?? C[0], max = c ? Math.floor((c.v * 0.8) / 100) * 100 : 0, need = low ? Math.ceil(-low.left / 1000) * 1000 : 25000
+function NewLoan({ open, pick, onClose }: { open: boolean; pick: string; onClose: () => void }) {
+  const d = useApp(), go = useNavigate(), L = ledger(d), low = L.low.find((x) => x.day >= d.day)
+  const C = (['amart', 'fresh'] as const).flatMap((b) => invoicesOf(d, b).filter((i) => !i.paid && i.signed).map((i) => ({ id: i.id, who: BUYERS[b].name, for: i.id === BILL ? 'December orders' : `order ${i.order}`, v: i.total, pays: i.id === BILL && d.cash.amartLate ? 27 : i.due, note: `Pays on time, ${BUYERS[b].paysOnTime}` }))).sort((a, b) => b.v - a.v)
+  const [k, setK] = useState(''), c = C.find((x) => x.id === (k || pick)) ?? C[0], max = c ? Math.floor((c.v * 0.8) / 100) * 100 : 0, need = low ? Math.ceil(-low.left / 1000) * 1000 : 25000
   const [n, setN] = useState<number | null>(null), amt = Math.min(max, n ?? need), [rate, setRate] = useState('18'), [step, setStep] = useState(0)
   const days = c ? c.pays - d.day : 0, cost = Math.round((amt * Number(rate || 0)) / 100 * days / 365), short = low ? Math.max(0, -low.left - amt) : 0
-  const close = () => { onClose(); setStep(0); setN(null); setK(0) }
+  const close = () => { onClose(); setStep(0); setN(null); setK('') }
   const save = () => { addLoan('Example Contract Lender', amt, Number(rate), `${own(c.who)} contract`, c.pays); toast.success(`${inr(amt)} added to your cash plan`, { description: low && !short ? `All farmers can be paid on ${day(low.day)}.` : undefined, action: { label: 'See cash', onClick: () => void go('/co-op/money') } }); close() }
   return (
     <Details open={open} onClose={close} title="Borrow against a contract" sub={low ? `You are ${inr(-low.left)} short on ${day(low.day)}` : 'Your cash is enough for every payment'} footer={c && (step === 0 ? <Button className="w-full" disabled={!amt || !Number(rate)} onClick={() => setStep(1)}>Next</Button> : <div className="flex w-full gap-2"><Button variant="outline" onClick={() => setStep(0)}>Back</Button><Button className="flex-1" onClick={save}>The money has arrived</Button></div>)}>
       {!c ? <p className="text-muted-foreground">No contract is waiting to be paid right now.</p> : step === 0 ? <div className="flex flex-col gap-7">
-        <div><p className="mb-2.5 font-semibold">Which contract?</p><div role="radiogroup" aria-label="Contract" className="flex flex-col gap-2.5">{C.map((x, i) => <Choice key={x.who} on={i === k} onPick={() => { setK(i); setN(null) }} title={<span className="flex w-full justify-between gap-3"><span>{x.who}</span><span>{inr(x.v)}</span></span>} note={`Pays ${day(x.pays)}. ${x.note}`} />)}</div></div>
+        <div><p className="mb-2.5 font-semibold">Which contract?</p><div role="radiogroup" aria-label="Contract" className="flex flex-col gap-2.5">{C.map((x) => <Choice key={x.id} on={x === c} onPick={() => { setK(x.id); setN(null) }} title={<span className="flex w-full justify-between gap-3"><span>{x.who}, {x.for}</span><span>{inr(x.v)}</span></span>} note={`Pays ${day(x.pays)}. ${x.note}`} />)}</div></div>
         <div><p className="mb-2.5 font-semibold">How much?</p><KgAmount value={amt} max={max} onChange={setN} /><p className="mt-2 text-sm text-muted-foreground">Up to {inr(max)}, 80% of the contract</p></div>
         <div><label htmlFor="rate" className="mb-2.5 block font-semibold">Interest a year</label><span className="flex items-center gap-2"><Input id="rate" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.]/g, '').slice(0, 4))} className="h-11 w-24" />%</span></div>
         <div className="rounded-xl bg-leaf-soft p-4"><Pair k={`Interest for ${days} days`} v={`About ${inr(cost)}`} className="py-1" /><Pair k="Total to pay back" v={inr(amt + cost)} strong className="py-1" />{low && <p className="mt-2 border-t border-primary/15 pt-2.5 text-sm">{short ? `${inr(short)} is still missing on ${day(low.day)}.` : `All farmers can be paid on ${day(low.day)}.`}</p>}</div>
-      </div> : <div><StatusBadge tone="info">Agreed outside AgriFlow</StatusBadge><p className="mt-4 text-lg leading-snug">Agree the loan with your lender first. Then record it here, so your cash plan stays right.</p><div className="mt-5 divide-y border-y"><Pair k="Borrow" v={inr(amt)} /><Pair k="Interest" v={`${inr(cost)}, at ${rate}% a year`} /><Pair k="Pay back" v={`${inr(amt + cost)} by ${day(c.pays)}`} /><Pair k="Paid back from" v={`${own(c.who)} payment`} /></div><p className="mt-4 text-sm text-muted-foreground">Lender: Example Contract Lender. {LENDERS.length} other lenders are in your list.</p></div>}
+      </div> : <div><StatusBadge tone="info">Agreed outside AgriFlow</StatusBadge><p className="mt-4 text-lg leading-snug">Agree the loan with your lender first. Then record it here, so your cash plan stays right.</p><div className="mt-5 divide-y border-y"><Pair k="Borrow" v={inr(amt)} /><Pair k="Interest" v={`${inr(cost)}, at ${rate}% a year`} /><Pair k="Pay back" v={`${inr(amt + cost)} by ${day(c.pays)}`} /><Pair k="Paid back from" v={`${c.who}, ${c.for}`} /></div><p className="mt-4 text-sm text-muted-foreground">Lender: Example Contract Lender. {LENDERS.length} other lenders are in your list.</p></div>}
     </Details>
   )
 }

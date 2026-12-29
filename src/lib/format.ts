@@ -23,7 +23,7 @@ export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 /** One sentence from a list of checks: “White, firm, no brown spots”. */
 export const list = (a: string[]) => a.map((x, i) => (i ? low(x) : x)).join(', ')
 export const low = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s)
-/** FreshMart Grocers’ contract, XYZ’s contract. */
+/** FreshMart Grocers’ contract, A.Mart’s contract. */
 export const own = (s: string) => s + (s.endsWith('s') ? '’' : '’s')
 export const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 export const sum = (a: Iterable<number>) => { let t = 0; for (const x of a) t += x; return t }

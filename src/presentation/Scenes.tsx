@@ -1,13 +1,14 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowUp, Check, CircleDashed, CircleHelp, Clock3, Truck } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, CircleDashed, Clock3, Truck } from 'lucide-react'
 import { FACE, PHOTO } from '@/data/images'
+import { BUYER_NAME } from '@/data/story'
 import { Mark } from '@/components/agri/shell'
 import { cn } from '@/lib/utils'
 import { draw, slow, swap } from '@/lib/motion'
 import { CLIPS } from './clips'
 import { GROWERS, P, PROBLEMS, STATUS, type Side, type Status } from './problems'
-import { BUSINESS, CHAPTERS, INSIGHTS, MEASURES, STORY_A, STORY_B, TESTS, VOICES, type Scene } from './script'
+import { BUSINESS, CHAPTERS, INSIGHTS, MEASURES, STORY_A, STORY_B, VOICES, type Scene } from './script'
 
 /** Everything here is drawn on a fixed canvas and scaled to fit: 1920 by 1080, or 780 by 1400 on a tall screen. */
 export interface SceneProps { s: Scene; beat: number; cap: string; tall: boolean; captions: boolean; video: Ref<HTMLVideoElement>; actions?: ReactNode }
@@ -19,7 +20,7 @@ const src = (f: string) => `${import.meta.env.BASE_URL}clips/${f}`
 function At({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) {
   return <motion.div initial={false} animate={{ opacity: on ? 1 : 0, y: on ? 0 : 8 }} transition={slow} aria-hidden={!on} className={className}>{children}</motion.div>
 }
-const faceSrc = (who: string) => (who === 'XYZ' ? PHOTO.shelves(240, 240) : FACE[who](240, 240))
+const faceSrc = (who: string) => FACE[who](240, 240)
 /** Load the pictures before their scene comes up. */
 export function warmUp(tall: boolean) {
   for (const u of [...new Set(PROBLEMS.map((p) => faceSrc(p.face))), tall ? PHOTO.fields(1100, 1900) : PHOTO.fields(1920, 1080)]) new Image().src = u
@@ -61,7 +62,7 @@ export function Road({ from, to, stops, width }: { from: number; to: number; sto
 }
 
 const MARKS: Record<Status, { icon: typeof Check; cls: string }> = {
-  solved: { icon: Check, cls: 'bg-primary text-white' }, last: { icon: Check, cls: 'bg-primary text-white' }, part: { icon: CircleDashed, cls: 'bg-warn-soft text-warn' }, open: { icon: CircleHelp, cls: 'bg-bad-soft text-bad' }, later: { icon: Clock3, cls: 'bg-muted text-muted-foreground' },
+  solved: { icon: Check, cls: 'bg-primary text-white' }, later: { icon: Clock3, cls: 'bg-muted text-muted-foreground' },
 }
 function StatusMark({ st, className }: { st: Status; className?: string }) {
   const m = MARKS[st]
@@ -82,7 +83,6 @@ export default function SceneView(p: SceneProps) {
     case 'later': return <Later {...p} />
     case 'measure': return <Measure {...p} />
     case 'business': return <Business {...p} />
-    case 'next': return <Next {...p} />
     case 'end': return <End {...p} />
   }
 }
@@ -108,10 +108,10 @@ function Growers({ tall, beat }: SceneProps) {
   const max = tall ? 440 : 940, bar = (n: number | undefined, cls: string) => <div className="flex h-7 items-center gap-3">{n == null ? <span className="text-[22px] text-muted-foreground">No figure</span> : <><motion.span initial={{ width: 0 }} animate={{ width: beat >= 1 ? (max * n) / 100 : 0 }} transition={{ ...draw, duration: 0.7 }} className={cn('block h-full rounded-r-[4px]', cls)} /><At on={beat >= 1} className="text-[24px] font-semibold tabular-nums">{n}%</At></>}</div>
   return (
     <div className={cn('flex size-full flex-col justify-center bg-background', pad(tall))}>
-      <H tall={tall}>What vegetable growers named as a problem</H>
+      <H tall={tall}>Problems growers named that AgriFlow works on</H>
       <div className={cn('mt-8 flex flex-wrap gap-x-10 gap-y-2 text-[26px]', tall && 'text-[24px]')}><span className="flex items-center gap-3"><i className="size-5 rounded-[4px] bg-chart-1" />Tomato growers, Karnataka, 2020</span><span className="flex items-center gap-3"><i className="size-5 rounded-[4px] bg-chart-2" />Vegetable growers, Gwalior, 2017</span></div>
       <div className="mt-10 flex flex-col gap-7">{GROWERS.map((g) => <div key={g.label} className={cn('grid', tall ? 'gap-2' : 'grid-cols-[480px_1fr] items-center gap-8')}><p className="text-[32px] font-medium">{g.label}</p><div className="flex flex-col gap-0.5 border-l-2 border-border">{bar(g.karnataka, 'bg-chart-1')}{bar(g.gwalior, 'bg-chart-2')}</div></div>)}</div>
-      <p className="mt-10 max-w-[1500px] text-[26px] text-muted-foreground">120 growers in each study. We used published studies, company reports and app reviews. We haven’t interviewed users yet.</p>
+      <p className="mt-10 max-w-[1500px] text-[26px] text-muted-foreground">120 growers in each study. We used published studies, company reports and app reviews.</p>
     </div>
   )
 }
@@ -133,7 +133,7 @@ function Insights({ tall, beat }: SceneProps) {
   )
 }
 function Chapter({ s, tall, beat }: SceneProps) {
-  const c = CHAPTERS[s.ch], face = c.side === 'farmer' ? 'Suresh' : c.side === 'coop' ? 'Meera' : 'XYZ'
+  const c = CHAPTERS[s.ch], face = c.side === 'farmer' ? 'Suresh' : c.side === 'coop' ? 'Meera' : BUYER_NAME
   return (
     <div className={cn('flex size-full flex-col justify-between bg-deep text-deep-foreground', pad(tall))}>
       <div className={cn('grid flex-1 content-center', !tall && c.ids ? 'grid-cols-[1fr_720px] items-center gap-20' : 'gap-12')}>
@@ -179,18 +179,17 @@ function ProblemScene(p: SceneProps) {
   const row = tall ? 'text-[29px] leading-[1.25]' : 'text-[30px] leading-[1.25]', label = 'mb-1 text-[23px] text-muted-foreground'
   return <Split {...p} head={x.answer} cap={beat >= 1 ? p.cap : ''}
     left={<div><div className="flex items-center gap-5"><Face who={x.face} className={tall ? 'size-20' : 'size-24'} /><div><p className="text-[30px] leading-tight font-semibold">{x.name}</p><p className="text-[25px] text-muted-foreground">{x.role}</p></div></div><h2 className={cn('font-semibold tracking-[-0.02em] text-balance', tall ? 'mt-6 text-[52px] leading-[1.05]' : 'mt-9 text-[60px] leading-[1.05]')}>{keep(x.title)}</h2><p className={cn('mt-5 text-muted-foreground', tall ? 'text-[27px] leading-[1.3]' : 'text-[29px] leading-[1.35]')}>{keep(x.evidence)}</p></div>}
-    foot={<div className={tall ? 'space-y-4' : 'space-y-7'}><At on={beat >= 2}><p className={label}>We would measure</p><div className="flex items-start gap-4"><p className={cn('flex-1 font-semibold', row)}>{keep(x.measure)}</p><Dir to={x.dir} className="-mt-1" /></div></At><At on={beat >= 3}><p className={label}>It could mean</p><p className={row}>{keep(x.effect)}</p></At>{missing && <At on={beat >= 4}><p className="mb-1 flex items-center gap-2.5 text-[23px] font-semibold text-warn">{x.status === 'open' ? <CircleHelp className="size-6" /> : <CircleDashed className="size-6" />}{x.status === 'open' ? 'Still open' : 'Still missing'}</p><p className={row}>{keep(missing)}</p></At>}</div>} />
+    foot={<div className={tall ? 'space-y-4' : 'space-y-7'}><At on={beat >= 2}><p className={label}>We would measure</p><div className="flex items-start gap-4"><p className={cn('flex-1 font-semibold', row)}>{keep(x.measure)}</p><Dir to={x.dir} className="-mt-1" /></div></At><At on={beat >= 3}><p className={label}>It could mean</p><p className={row}>{keep(x.effect)}</p></At>{missing && <At on={beat >= 4}><p className="mb-1 flex items-center gap-2.5 text-[23px] font-semibold text-warn"><CircleDashed className="size-6" />Still missing</p><p className={row}>{keep(missing)}</p></At>}</div>} />
 }
 const SIDES: [Side, string][] = [['farmer', 'Farmers'], ['coop', 'The co-op'], ['buyer', 'Buyers']]
 function Grid({ tall, beat }: SceneProps) {
-  // The partly solved ones are not on this slide. The full version still shows each of them, with what is missing.
-  const shown = PROBLEMS.filter((x) => x.status !== 'part'), n = (...st: Status[]) => shown.filter((x) => st.includes(x.status)).length
-  const key: [Status, string][] = [['solved', `${n('solved', 'last')} handled on screen`], ['open', `${n('open')} still open`], ['later', `${n('later')} left for later`]]
+  const n = (st: Status) => PROBLEMS.filter((x) => x.status === st).length
+  const key: [Status, string][] = [['solved', `${n('solved')} handled on screen`], ['later', `${n('later')} left for later`]]
   return (
     <div className={cn('flex size-full flex-col justify-center bg-background', tall ? 'px-10 py-10' : pad(tall))}>
       <H tall={tall}>What AgriFlow handles</H>
       <div className={cn('mt-6 flex flex-wrap', tall ? 'gap-x-7 gap-y-2 text-[24px]' : 'gap-x-10 text-[28px]')}>{key.map(([st, t]) => <span key={st} className="flex items-center gap-3"><StatusMark st={st} />{t}</span>)}</div>
-      <At on={beat >= 1} className={cn('grid', tall ? 'mt-7 grid-cols-2 gap-x-6 gap-y-6' : 'mt-11 grid-cols-3 gap-14')}>{SIDES.map(([id, t]) => <div key={id}><h3 className={cn('font-semibold', tall ? 'mb-3 text-[29px]' : 'mb-6 text-[34px]')}>{t}</h3><ul className={tall ? 'space-y-2.5' : 'space-y-4'}>{shown.filter((x) => x.side === id).map((x) => <li key={x.id} className={cn('flex items-center gap-3', tall ? 'text-[23px] leading-tight' : 'text-[29px] leading-tight')}><StatusMark st={x.status} className={tall ? 'size-6' : 'size-8'} />{x.title}</li>)}</ul></div>)}</At>
+      <At on={beat >= 1} className={cn('grid', tall ? 'mt-7 grid-cols-2 gap-x-6 gap-y-6' : 'mt-11 grid-cols-3 gap-14')}>{SIDES.map(([id, t]) => <div key={id}><h3 className={cn('font-semibold', tall ? 'mb-3 text-[29px]' : 'mb-6 text-[34px]')}>{t}</h3><ul className={tall ? 'space-y-2.5' : 'space-y-4'}>{PROBLEMS.filter((x) => x.side === id).map((x) => <li key={x.id} className={cn('flex items-center gap-3', tall ? 'text-[23px] leading-tight' : 'text-[29px] leading-tight')}><StatusMark st={x.status} className={tall ? 'size-6' : 'size-8'} />{x.title}</li>)}</ul></div>)}</At>
     </div>
   )
 }
@@ -220,14 +219,6 @@ function Business({ tall, beat }: SceneProps) {
     </div>
   )
 }
-function Next({ tall, beat }: SceneProps) {
-  return (
-    <div className={cn('flex size-full flex-col justify-center bg-background', pad(tall))}>
-      <H tall={tall}>What to test first</H>
-      <ol className={cn('mt-12', tall ? 'space-y-8' : 'divide-y')}>{TESTS.map(([a, b], i) => <li key={a}><At on={beat >= i} className={cn('grid', tall ? 'gap-2' : 'grid-cols-[760px_1fr] items-baseline gap-16 py-7')}><p className={cn('font-semibold', tall ? 'text-[33px] leading-tight' : 'text-[35px] leading-tight')}>{keep(a)}</p><p className={tall ? 'text-[28px] leading-snug text-muted-foreground' : 'text-[31px] leading-snug text-muted-foreground'}>{keep(b)}</p></At></li>)}</ol>
-    </div>
-  )
-}
-function End({ s, tall, actions }: SceneProps) {
-  return <Photo tall={tall}><div className={cn(pad(tall), !tall && 'max-w-[1240px]')}><h2 className={cn('font-semibold tracking-[-0.03em] text-balance', tall ? 'text-[80px] leading-[1.02]' : 'text-[116px] leading-[0.98]')}>Every screen you saw works. Try it yourself.</h2>{actions ? <div className="mt-12 flex flex-wrap gap-5">{actions}</div> : !s.bare && <p className="mt-8 text-[36px] text-white/85">Open the AgriFlow prototype and follow an order.</p>}{!s.bare && <p className="mt-12 max-w-[1100px] text-[26px] leading-snug text-white/80">People, companies, prices and amounts are made up. Nothing has been tested with real users yet. Photos are from Unsplash.</p>}</div></Photo>
+function End({ tall, actions }: SceneProps) {
+  return <Photo tall={tall}><div className={cn(pad(tall), !tall && 'max-w-[1240px]')}><h2 className={cn('font-semibold tracking-[-0.03em] text-balance', tall ? 'text-[80px] leading-[1.02]' : 'text-[116px] leading-[0.98]')}>Every screen you saw works. Try it yourself.</h2>{actions && <div className="mt-12 flex flex-wrap gap-5">{actions}</div>}</div></Photo>
 }

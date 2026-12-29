@@ -14,7 +14,7 @@ export interface FarmLine {
   /** Shown instead of a kilo amount, for example "ready 20 to 24 Jan, too late" */
   note?: string
 }
-export interface Msg { from: 'coop' | 'buyer' | CentreId | 'system'; text: string; day: number; at: number }
+export interface Msg { from: 'coop' | 'buyer' | CentreId | 'arun' | 'system'; text: string; day: number; at: number }
 export interface Load {
   id: string; order: string | null; farm: Farmer; crop: Crop; day: number; at: number; by: 'Arun' | 'Nisha'
   weighed: number; bad: number; why: string
@@ -69,6 +69,11 @@ export interface Order {
   farmsPaid: number | null
   buyerPaid: number | null
   transportPaid?: number
+  /** Days after delivery the buyer has to pay. 14 unless they chose more */
+  terms?: number
+  /** Everyone on the order: the buyer, Meera, the centre and the van */
+  all: Msg[]
+  /** Only Meera and the buyer */
   toBuyer: Msg[]
   toCentre: Partial<Record<CentreId, Msg[]>>
   /** The buyer and Meera moved this order a day */
@@ -84,7 +89,7 @@ export interface Lot {
 export interface LowOrder { id: string; lots: { lot: string; crop: Crop; kg: number; price: number }[]; placed: number; at: number; deliver: number }
 export interface Rule { on: string[]; own: string[]; size: string; tol: number; photos: string[] }
 export interface Place { name: string; address: string; pin: string; phone: string }
-export interface Cart { qty: Partial<Record<Crop, number>>; low: Record<string, number>; deliver: number; place: number; note: string; over: Partial<Record<Crop, Rule>> }
+export interface Cart { qty: Partial<Record<Crop, number>>; low: Record<string, number>; deliver: number; place: number; note: string; terms: number; over: Partial<Record<Crop, Rule>> }
 
 export type ChatVars = Record<string, string | number>
 export type ChatItem =
@@ -99,6 +104,8 @@ export interface Reply { text: string; day: number; at: number; voice?: boolean;
 export interface Person { name: string; role: string; where: string; invited?: boolean }
 export interface Loan { id: string; lender: string; amount: number; left: number; rate: number; against: string; start: number; due: string; monthly: number; /** A loan against one contract: when it is paid back, and the interest */ back?: number; cost?: number }
 export interface Planting { farm: string; crop: string; from: number; to: number; kg: number; planted: string }
+
+export type SurveyHow = 'In the app' | 'By phone' | 'On a visit'
 
 export interface Data {
   v: number
@@ -123,11 +130,15 @@ export interface Data {
   replies: Record<string, Reply[]>
   questions: Question[]
   splits: Record<string, { q: number[]; ok: boolean }>
-  cash: { cityLate: boolean; fresh: '' | 'asked' | 'today' | 'week' | 'dispute'; lateFarm: boolean }
+  cash: { amartLate: boolean; fresh: '' | 'asked' | 'today' | 'week' | 'dispute'; lateFarm: boolean }
   loans: Loan[]
   people: Person[]
   planting: Planting[]
   crops: Record<string, string>
+  /** Farms that have answered this month’s survey */
+  survey: Record<string, { day: number; how: SurveyHow }>
+  /** The longest time each buyer may take to pay, in days */
+  credit: Record<BuyerId, number>
   invoiceQ: Record<string, { about: string; text: string; day: number; answer?: string }>
   wants: string[]
   farmsAdded: { name: string; village: string; crops: string[]; phone: 'app' | 'basic' }[]

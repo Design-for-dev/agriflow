@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
-import { ChevronRight, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Download, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { CASH_NOW } from '@/data/story'
@@ -11,17 +11,19 @@ import { useApp } from '@/store/store'
 import { buyerOf, itemsText, ledger, orderMoney } from '@/store/derive'
 import { Money, Page, PageHead, Section, TextLink } from '@/components/agri/bits'
 import { LateFreshMart } from './Buyers'
+import { ExportTally } from './ExportTally'
 import { MONTHS, settled } from './moneyData'
 import { cn } from '@/lib/utils'
 
 const TOP = 40000
 export default function MoneyPage() {
-  const d = useApp(), [m, setM] = useState(5), [n, full, v] = MONTHS[m], est = m === 5 && d.day < 32
+  const d = useApp(), [m, setM] = useState(5), [out, setOut] = useState(false), [n, full, v] = MONTHS[m], est = m === 5 && d.day < 32
   const L = ledger(d), days = L.days.filter((x) => x.day >= d.day).slice(0, 8), low = days.find((x) => x.left < 0), now = [...L.days].reverse().find((x) => x.day < d.day)?.left ?? CASH_NOW, got = sum(L.days.filter((x) => x.day === d.day).flatMap((x) => x.rows).filter((r) => r.id.startsWith('n')).map((r) => r.in ?? 0))
   const [pick, setPick] = useState<number | null>(null), at = days.find((x) => x.day === pick) ?? low ?? days[0]
   return (
     <Page>
-      <PageHead title="Payments" />
+      <PageHead title="Payments"><Button variant="outline" onClick={() => setOut(true)}><Download />Export to Tally</Button></PageHead>
+      <ExportTally open={out} onClose={() => setOut(false)} />
       <div className="grid items-end gap-x-14 gap-y-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div><p className="text-[30px] leading-[1.2] font-semibold tracking-tight">{est ? 'You should make' : 'You made'}<br /><Money n={v} className="text-primary" /><br />in {full}</p><p className="mt-3 max-w-xs text-muted-foreground">Profit from all orders, after every cost and loan interest.</p></div>
         <div>
@@ -34,7 +36,7 @@ export default function MoneyPage() {
       </div>
 
       <Section title="Cash in the next days" sub={<>You have {inr(now + got)} today</>} className="mt-12" action={<TextLink to="/co-op/loans" className="text-sm">Loans</TextLink>}>
-        {low && <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-bad-soft p-5"><TriangleAlert className="size-6 shrink-0 text-bad" aria-hidden /><div className="min-w-0 flex-1 basis-64"><p className="text-lg leading-snug font-semibold">{inr(-low.left)} short on {day(low.day)}</p><p>{low.pay ? `Farmers are due ${inr(low.pay)} that day, but ` : ''}{d.cash.cityLate ? 'CityFresh now pays on Wed 27 Jan.' : 'CityFresh pays on Wed 20 Jan.'}</p></div><Button asChild><Link to="/co-op/loans?new=1">Borrow against a contract</Link></Button></div>}
+        {low && <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-bad-soft p-5"><TriangleAlert className="size-6 shrink-0 text-bad" aria-hidden /><div className="min-w-0 flex-1 basis-64"><p className="text-lg leading-snug font-semibold">{inr(-low.left)} short on {day(low.day)}</p><p>{low.pay ? `Farmers are due ${inr(low.pay)} that day, but ` : ''}{d.cash.amartLate ? 'A.Mart now pays on Wed 27 Jan.' : 'A.Mart pays on Wed 20 Jan.'}</p></div><Button asChild><Link to="/co-op/loans?new=1">Borrow against a contract</Link></Button></div>}
         {days.length ? <><CashChart days={days} at={at.day} onPick={setPick} />
           <div className="mt-5 rounded-2xl border p-5"><div className="flex flex-wrap items-baseline justify-between gap-3"><h3 className="text-lg font-semibold">{day(at.day)}</h3><p className={cn('font-semibold', at.left < 0 && 'text-bad')}>{at.left < 0 ? `Short by ${inr(-at.left)}` : `${inr(at.left)} left`}</p></div>
             <ul className="mt-2 divide-y">{at.rows.map((r) => { const x = r.in ?? -(r.out ?? r.loan ?? 0); return <li key={r.id} className="flex justify-between gap-4 py-2.5"><span>{r.what}</span><span className={cn('shrink-0 font-medium', x > 0 && 'text-ok')}>{x > 0 ? '+' : ''}{inr(x)}</span></li> })}</ul></div></> : <p className="text-muted-foreground">Nothing is planned after today.</p>}

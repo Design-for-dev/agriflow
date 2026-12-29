@@ -10,32 +10,32 @@ import { BUYER_NAME, COOP_NAME } from '@/data/story'
 import { and, clock, day, inr, kg, list, low, plural, sum } from '@/lib/format'
 import { move, slow } from '@/lib/motion'
 import { savePdf } from '@/lib/pdf'
-import { buyerSays, checkItem, confirmDelivery, signContract, useApp, vanArrives } from '@/store/store'
-import { invoicesOf, laterParts, onVan, payDay } from '@/store/derive'
+import { checkItem, confirmDelivery, signContract, useApp, vanArrives } from '@/store/store'
+import { etaOf, invoicesOf, laterParts, onVan, payDay } from '@/store/derive'
 import { CropImage, DoneMark, Fold, KgStepper, Money, Note, Nothing, Page, PageHead, Panel, Rise } from '@/components/agri/bits'
 import { PhotoSlot } from '@/components/agri/photo'
-import { Conversation } from '@/components/agri/talk'
+import { Everyone } from '@/components/agri/ordertalk'
 import { VanRoad } from '@/components/agri/map'
 import { promise, reasons } from './shop'
 import { cn } from '@/lib/utils'
 
 export default function Track() {
   const { id = '' } = useParams(), d = useApp(), o = d.orders[id]
-  if (!o || o.buyer !== 'xyz') return <Navigate to="/buyer" replace />
+  if (!o || o.buyer !== 'amart') return <Navigate to="/buyer" replace />
   if (o.left == null) return <Page><PageHead back={{ to: `/buyer/orders/${id}`, label: `Order ${id}` }} title="Not on its way yet" /><Nothing action={<Button asChild><Link to={`/buyer/orders/${id}`}>See the order</Link></Button>}>The van leaves on {day(o.deliver)}, early in the morning.</Nothing></Page>
-  const van = onVan(d, id), here = o.arrived != null || !!o.received, eta = 505 + (o.lateBy ?? 0), more = laterParts(d, id).filter((x) => x.day > d.day)
+  const van = onVan(d, id), here = o.arrived != null || !!o.received, eta = etaOf(d, o), more = laterParts(d, id).filter((x) => x.day > d.day)
   return (
     <Page>
       <PageHead back={{ to: '/buyer', label: 'My orders' }} title={o.signed ? 'All done' : o.received ? 'Sign the contract' : here ? 'Check your order' : 'Your order is on its way'} sub={`Order ${id}, ${kg(sum(van.map((x) => x.kg)))} on this trip`} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          {!here && <Rise className="mb-8 overflow-hidden rounded-2xl bg-deep text-deep-foreground"><div className="flex flex-wrap items-end justify-between gap-4 p-6 pb-4"><div><p className="opacity-80">Expected at your back gate</p><p className="text-5xl font-semibold tracking-tight">About {clock(eta)}</p><p className="mt-2 max-w-md opacity-80">{(o.lateBy ?? 0) > 0 ? `${15 + o.lateBy!} minutes later than planned, because of traffic.` : '15 minutes later than planned, because of traffic.'} {eta < 540 ? 'Still before 9 am.' : 'This is after 9 am. Meera has told you why.'}</p></div><Button size="lg" className="bg-white text-deep hover:bg-white/90" onClick={() => vanArrives(id)}>It’s here</Button></div><VanRoad /></Rise>}
+          {!here && <Rise className="mb-8 overflow-hidden rounded-2xl bg-deep text-deep-foreground"><div className="flex flex-wrap items-end justify-between gap-4 p-6 pb-4"><div><p className="opacity-80">Expected at your back gate</p><p className="text-5xl font-semibold tracking-tight">About {clock(eta)}</p><p className="mt-2 max-w-md opacity-80">{o.kind === 'choose' || o.lateBy ? `${(o.kind === 'choose' ? 15 : 0) + (o.lateBy ?? 0)} minutes later than planned, because of traffic. ` : ''}{eta < 540 ? (o.kind === 'choose' || o.lateBy ? 'Still before 9 am.' : 'On time, before 9 am.') : 'This is after 9 am. Arun has told you why.'}</p></div><Button size="lg" className="bg-white text-deep hover:bg-white/90" onClick={() => vanArrives(id)}>It’s here</Button></div><VanRoad /></Rise>}
           {o.received ? <Contract id={id} /> : <Checks id={id} here={here} />}
         </div>
         <aside className="flex flex-col gap-8">
           {here && !o.received && <section><h2 className="font-semibold">Check it by {clock((o.arrived ?? eta) + 120)}</h2><p className="mt-1 text-muted-foreground">Accept what is good. Reject only what fails your checks, with a photo. Arun takes it back.</p></section>}
           {more.length > 0 && <section><h2 className="mb-1 font-semibold">Still to come</h2><ul className="divide-y border-y">{more.map((x) => <li key={x.day} className="flex justify-between gap-3 py-2.5"><span>{day(x.day)}</span><span className="font-medium">{and(x.items.map((y) => `${kg(y.kg)} ${low(y.crop)}`))}</span></li>)}</ul></section>}
-          <section><h2 className="mb-3 font-semibold">Messages with the co-op</h2><Conversation msgs={o.toBuyer.slice(-4)} me={['buyer']} names={{ coop: 'Meera' }} today={d.day} label="Meera" onSend={(t) => buyerSays(id, t)} /></section>
+          <section><h2 className="mb-3 font-semibold">Messages</h2><Everyone id={id} role="buyer" /></section>
         </aside>
       </div>
     </Page>

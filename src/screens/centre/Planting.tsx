@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -17,13 +17,13 @@ import { CropImage, KgStepper, Page, PageHead } from '@/components/agri/bits'
 import { cn } from '@/lib/utils'
 
 export default function Planting() {
-  const d = useApp(), go = useNavigate(), names = farmNames(d)
-  const [farm, setFarm] = useState<string>(''), [crop, setCrop] = useState<Crop>('Cauliflower'), [on, setOn] = useState(d.day - 2), [acres, setAcres] = useState('0.25'), [n, setN] = useState(160), [cal, setCal] = useState(false)
+  const d = useApp(), go = useNavigate(), [q] = useSearchParams(), asked = q.get('farm') ?? '', names = farmNames(d)
+  const [farm, setFarm] = useState<string>(asked), [crop, setCrop] = useState<Crop>('Cauliflower'), [on, setOn] = useState(d.day - 2), [acres, setAcres] = useState('0.25'), [n, setN] = useState(160), [cal, setCal] = useState(false)
   const g = GROWS[crop]!, from = on + g[0], to = on + g[1]
-  const save = () => { addPlanting({ farm, crop, from, to, kg: n, planted: String(on) }); toast.success(`${farm}’s ${low(crop)} are in the calendar`, { description: `First guess: ready ${range(from, to)}.` }); void go(`/centre/calendar?crop=${encodeURIComponent(crop)}`) }
+  const save = () => { addPlanting({ farm, crop, from, to, kg: n, planted: String(on) }); toast.success(`${farm}’s ${low(crop)} are in the calendar`, { description: `First guess: ready ${range(from, to)}.` }); void go(asked ? `/centre/survey/${asked}` : `/centre/calendar?crop=${encodeURIComponent(crop)}`) }
   return (
     <Page className="max-w-[920px]">
-      <PageHead title="Record a planting" back={{ to: '/centre/calendar', label: 'Harvest calendar' }} />
+      <PageHead title="Record a planting" back={asked ? { to: `/centre/survey/${asked}`, label: `${asked}’s crops` } : { to: '/centre/calendar', label: 'Harvest calendar' }} />
       <div className="grid gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_280px]">
         <form className="flex flex-col gap-6" onSubmit={(e) => { e.preventDefault(); if (farm) save() }}>
           <div className="grid gap-2"><Label htmlFor="farm">Farmer</Label><Select value={farm} onValueChange={setFarm}><SelectTrigger id="farm" className="h-11 w-full sm:w-72"><SelectValue placeholder="Choose a farmer" /></SelectTrigger><SelectContent>{names.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>

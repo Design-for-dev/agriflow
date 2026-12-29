@@ -52,7 +52,7 @@ export default function StaffTrip() {
             {o.received ? <DoneMark>{o.signed ? 'Checked and signed' : 'Checked by the buyer'}</DoneMark>
               : o.left == null ? <Button size="xl" className="w-full" onClick={() => setOut(d.day)}>I have loaded it, set out</Button>
                 : o.arrived == null ? <Button size="xl" className="w-full" onClick={() => dropArrived(p.order)}>I have arrived</Button>
-                  : o.buyer === 'xyz' ? <Note tone="info">{buyerOf(o)} is checking each item on their own screen. Wait until they finish.</Note>
+                  : o.kind === 'choose' && o.buyer === 'amart' ? <Note tone="info">{buyerOf(o)} is checking each item on their own screen. Wait until they finish.</Note>
                     : <Button size="xl" className="w-full" onClick={() => dropDone(p.order)}>They checked it, all good</Button>}
           </div>
         </section>) })}

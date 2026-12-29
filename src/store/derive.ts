@@ -46,7 +46,6 @@ export function sheet(d: Data, o: Order, given?: Hold[]): Sheet {
   const free = slot(0)
   // Once farms have answered for a running order, what they promised is what the centre has.
   if (o.id === '1042') { free.n[0] = promised(o, 'Tomatoes'); free.g[0] = 60; free.p[0] = 40; free.e[0] = 0; free.s[0] = 0 }
-  if (o.kind === 'done' && o.id === '1036') free.p[0] = 90
   const l1 = slot(1), l2 = slot(2)
   if (o.id === '1042') { l1.n[0] = 100; l1.g[0] = 120; l1.p[0] = 80; l2.n[0] = 80; l2.g[0] = 90; l2.p[0] = 60 }
   const next = (k: number) => WEEK_START[Math.min(w + k, 4)]
@@ -132,6 +131,7 @@ export function statusOf(d: Data, id: string, role: Role = 'coop'): Status {
   if (shareReady(d, o)) return { label: 'Asking farms', tone: role === 'centre' ? 'warn' : 'info', step: 2, group: role === 'centre' ? 'need' : 'wait' }
   const s = shorts(d, o)
   if (s.length && role !== 'buyer') return { label: `${fkg(sum(s.map((x) => x.kg)))} short`, tone: 'bad', step: 2, group: 'need' }
+  if (s.length && o.confirmedAt) return { label: `Finding ${fkg(sum(s.map((x) => x.kg)))} more`, tone: 'warn', step: 3, group: 'wait' }
   if (s.length || waiting(o).length) return { label: 'Asking farms', tone: 'info', step: 2, group: 'wait' }
   return { label: 'Confirmed', tone: 'ok', step: o.check2 ? 4 : 3, group: 'track' }
 }
@@ -140,7 +140,8 @@ export const runsHere = (d: Data, o: Order) => (isBegun(o) ? planOf(d, o.id).job
 /** Steps every role shares. Each role sees only its own part. */
 /** Two days after delivery, and never on a weekend. */
 export const payFarmsDay = (o: Order) => { const n = o.deliver + 2, t = new Date(2027, 0, n).getDay(); return t === 0 ? n + 1 : t === 6 ? n + 2 : n }
-export const payDay = (o: Order) => o.deliver + 14
+export const termsOf = (o: Order) => o.terms ?? 14
+export const payDay = (o: Order) => o.deliver + termsOf(o)
 export const confirmBy = (o: Order) => Math.max(o.deliver - 6, o.placed + 1)
 export interface Step { key: string; name: string; when: string }
 export function stepsOf(d: Data, id: string, role: Role): { steps: Step[]; at: number } {
@@ -193,8 +194,11 @@ export function onVan(d: Data, id: string): { crop: Crop; kg: number; price: num
 }
 export const laterParts = (d: Data, id: string) => planOf(d, id).parts.filter((p) => p.later)
 export interface Invoice { id: string; order: string; day: number; due: number; lines: { crop: string; kg: number; price: number }[]; extra: number; rejected: { crop: string; kg: number; why: string }[]; total: number; paid: number | null; signed: string }
-export function invoicesOf(d: Data, buyer = 'xyz'): Invoice[] {
+/** What A.Mart owes for all of December, on one bill. */
+export const BILL = 'INV-DEC'
+export function invoicesOf(d: Data, buyer = 'amart'): Invoice[] {
   const out: Invoice[] = []
+  if (buyer === 'amart') { const pays = d.cash.amartLate ? 27 : 20; out.push({ id: BILL, order: '', day: 6, due: 20, lines: [{ crop: 'All December orders', kg: 7500, price: 28 }], extra: 0, rejected: [], total: 210000, paid: d.day >= pays ? pays : null, signed: BUYERS.amart.name }) }
   for (const o of Object.values(d.orders)) {
     if (o.buyer !== buyer) continue
     if (o.received && o.signed) {
@@ -206,25 +210,25 @@ export function invoicesOf(d: Data, buyer = 'xyz'): Invoice[] {
     laterParts(d, o.id).forEach((p, i) => {
       if (!isBegun(o) || d.day < p.day) return
       const lines = p.items.map((x) => ({ crop: x.crop, kg: x.kg, price: o.lines[x.index].price }))
-      out.push({ id: `INV-${o.id}-${i + 2}`, order: o.id, day: p.day, due: p.day + 14, lines, extra: 0, rejected: [], total: sum(lines.map((l) => l.kg * l.price)), paid: null, signed: o.signed })
+      out.push({ id: `INV-${o.id}-${i + 2}`, order: o.id, day: p.day, due: p.day + termsOf(o), lines, extra: 0, rejected: [], total: sum(lines.map((l) => l.kg * l.price)), paid: null, signed: o.signed })
     })
   }
-  d.lows.forEach((l) => { if (d.day >= l.deliver) { const lines = l.lots.map((x) => ({ crop: `${x.crop}, second quality`, kg: x.kg, price: x.price })); out.push({ id: `INV-${l.id}`, order: l.id, day: l.deliver, due: l.deliver + 14, lines, extra: 0, rejected: [], total: sum(lines.map((x) => x.kg * x.price)), paid: d.day >= l.deliver + 14 ? l.deliver + 13 : null, signed: BUYERS.xyz.name }) } })
+  if (buyer === 'amart') d.lows.forEach((l) => { if (d.day >= l.deliver) { const lines = l.lots.map((x) => ({ crop: `${x.crop}, second quality`, kg: x.kg, price: x.price })); out.push({ id: `INV-${l.id}`, order: l.id, day: l.deliver, due: l.deliver + 14, lines, extra: 0, rejected: [], total: sum(lines.map((x) => x.kg * x.price)), paid: d.day >= l.deliver + 14 ? l.deliver + 13 : null, signed: BUYERS.amart.name }) } })
   return out.sort((a, b) => b.day - a.day || b.id.localeCompare(a.id))
 }
 
 /** Cash by day. Used by the Overview, Money and the check on every new order. */
 export function ledger(d: Data, not?: string) {
-  const late = d.cash.cityLate, fresh = d.cash.fresh
+  const late = d.cash.amartLate, fresh = d.cash.fresh
   const rows = CASH.map((r) => {
-    if (r.id === 'city20' && late) return { ...r, day: 27, what: 'CityFresh Stores pays, 7 days late' }
+    if (r.id === 'amart20' && late) return { ...r, day: 27, what: `${BUYERS.amart.name} pays, 7 days late` }
     if (r.id === 'fresh-late') {
       if (fresh === 'week') return { ...r, day: 20, what: 'FreshMart Grocers pays, on the new day' }
       if (fresh === 'dispute') return { ...r, day: 99, what: 'FreshMart Grocers disagrees with the amount' }
     }
     return r
   })
-  d.loans.filter((l) => l.back).forEach((l) => { const back = late && l.against.startsWith('City') ? 27 : l.back!; rows.push({ id: l.id, day: l.start, what: `New loan from ${l.lender}`, in: l.amount }, { id: l.id + 'b', day: back, what: `Pay back ${l.lender}, with interest`, loan: l.amount + (l.cost ?? 0) }) })
+  d.loans.filter((l) => l.back).forEach((l) => { const back = late && l.back === 20 ? 27 : l.back!; rows.push({ id: l.id, day: l.start, what: `New loan from ${l.lender}`, in: l.amount }, { id: l.id + 'b', day: back, what: `Pay back ${l.lender}, with interest`, loan: l.amount + (l.cost ?? 0) }) })
   for (const o of Object.values(d.orders)) {
     if (o.id === not || !isBegun(o) || o.kind !== 'choose') continue
     const m = orderMoney(d, o.id)
@@ -307,15 +311,17 @@ export function deliveryTrips(d: Data, day: number): Delivery[] {
   if (!drops.length) return []
   const T: Record<string, number> = { '1042': 450, '1045': 600, '1047': early ? 540 : 480, '1048': 525, '1049': 525 }
   const tr = d.trouble[day]
-  drops.forEach((x, i) => { x.at = (T[x.order] ?? (d.orders[x.order].buyer === 'xyz' ? 505 : 495 + i * 40)) + (tr?.kind === 'del' && i === 0 ? 45 : 0) })
+  drops.forEach((x, i) => { x.at = (T[x.order] ?? (d.orders[x.order].buyer === 'amart' ? 505 : 495 + i * 40)) + (tr?.kind === 'del' && i === 0 ? 45 : 0) })
   drops.sort((a, b) => a.at - b.at)
   const van = day === 16 ? 2 : 1, key = `d${day}-${van}`
   return [{ key, van, who: van === 1 ? 'Arun' : 'Nisha', day, drops, kg: sum(drops.flatMap((x) => x.items.map((y) => y.kg))), approved: !!d.trips[key] }]
 }
+/** When the van reaches the buyer, any delay included. */
+export const etaOf = (d: Data, o: Order) => (deliveryTrips(d, o.deliver).flatMap((t) => t.drops).find((x) => x.order === o.id)?.at ?? 505) + (o.lateBy ?? 0)
 export const lotsListed = (d: Data) => d.lots.filter((l) => l.status === 'listed')
 export const lowPrice = (c: Crop) => LOW_PRICE[c] ?? Math.round(CROPS[c].price * 0.55)
 export const farmLow = (c: Crop) => Math.round(CROPS[c].farm / 2)
-export const itemsText = (o: Order) => (o.lines.length > 2 ? `${o.lines.length} items` : o.lines.map((l) => l.crop).join(' and '))
+export const itemsText = (o: Order) => (o.lines.length > 2 ? `${o.lines.length} items` : o.lines.map((l, i) => (i ? low(l.crop) : l.crop)).join(' and '))
 export const orderKg = (o: Order) => sum(o.lines.map((l) => l.kg))
 export const allCrops = crops
 export const centreName = (c: CentreId) => CENTRES[c].name

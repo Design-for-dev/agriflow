@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { ChevronLeft, Sprout, Truck } from 'lucide-react'
@@ -9,7 +10,7 @@ import { useApp } from '@/store/store'
 import { cn } from '@/lib/utils'
 
 export default function StaffShell() {
-  return <PhoneShell label="Collection staff app"><Outlet /></PhoneShell>
+  return <PhoneShell label="Collection staff app"><Suspense fallback={<div className="min-h-[60vh]" />}><Outlet /></Suspense></PhoneShell>
 }
 export function StaffPage({ title, sub, back, children, footer, tabs }: { title: string; sub?: string; back?: string; children: React.ReactNode; footer?: React.ReactNode; tabs?: boolean }) {
   const d = useApp(), go = useNavigate(), { pathname } = useLocation()

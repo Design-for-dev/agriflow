@@ -6,15 +6,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Crop } from '@/data/story'
 import { and, clock, day, inr, kg, list, low, plural, sum } from '@/lib/format'
 import { buyerAnswers, buyerSays, undoAnswer, useApp } from '@/store/store'
-import { confirmBy, invoicesOf, isBegun, laterParts, onVan, orderKg, payDay, planOf, statusOf, stepsOf } from '@/store/derive'
+import { confirmBy, etaOf, invoicesOf, isBegun, laterParts, onVan, orderKg, payDay, planOf, shorts, statusOf, stepsOf } from '@/store/derive'
 import { CropImage, DoneMark, Money, Note, Page, PageHead, Rise, Section, StatusBadge } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
+import { Everyone, Talks } from '@/components/agri/ordertalk'
 import { Conversation, ReplyChoice } from '@/components/agri/talk'
 import { buyerTotal, planShown } from './shop'
 
 export default function BuyerOrder() {
   const { id = '' } = useParams(), d = useApp(), o = d.orders[id]
-  if (!o || o.buyer !== 'xyz') return <Navigate to="/buyer" replace />
+  if (!o || o.buyer !== 'amart') return <Navigate to="/buyer" replace />
   const st = statusOf(d, id, 'buyer'), tl = stepsOf(d, id, 'buyer'), p = planOf(d, id), shown = planShown(d, id), ask = o.plan.sent === 'buyer' && !o.plan.ans && !o.plan.go, total = buyerTotal(d, id)
   const inv = invoicesOf(d).filter((i) => i.order === id), more = laterParts(d, id).filter((x) => x.day > d.day && isBegun(o)), place = d.places[o.place] ?? d.places[0]
   const parts = (i: number) => (shown ? p.parts.flatMap((x) => x.items.filter((y) => y.index === i).map((y) => ({ day: x.day, later: x.later, kg: y.kg, crop: y.crop }))) : [])
@@ -41,7 +42,7 @@ export default function BuyerOrder() {
         </div>
         <aside className="flex flex-col gap-8">
           {more.length > 0 && <section className="rounded-2xl bg-info-soft p-5"><h2 className="font-semibold">Still to come</h2><ul className="mt-2 divide-y divide-info/15">{more.map((x) => <li key={x.day} className="flex justify-between gap-3 py-2.5"><span>{day(x.day)}</span><span className="text-right font-medium">{and(x.items.map((y) => `${kg(y.kg)} ${low(y.crop)}`))}</span></li>)}</ul></section>}
-          {!ask && <section><h2 className="mb-3 text-lg font-semibold">Messages with the co-op</h2><Talk id={id} /></section>}
+          <section><h2 className="mb-3 text-lg font-semibold">Messages</h2>{ask ? <Everyone id={id} role="buyer" /> : <Talks id={id} role="buyer" other="Only Meera" count={o.toBuyer.length}><Talk id={id} /></Talks>}</section>
           <section><h2 className="mb-2 text-lg font-semibold">Deliver to</h2><p className="flex gap-2.5"><MapPin className="mt-1 size-4 shrink-0 text-primary" aria-hidden /><span><b className="font-semibold">{place.name}</b><br />{place.address}, {place.pin}</span></p>{o.note && <p className="mt-3 rounded-xl bg-muted p-3.5 text-sm">{o.note}</p>}</section>
         </aside>
       </div>
@@ -76,13 +77,15 @@ function Ask({ id }: { id: string }) {
 function Answered({ id }: { id: string }) {
   const d = useApp(), o = d.orders[id], s = o.plan, p = planOf(d, id), hear = `You hear by ${day(confirmBy(o))} if the order is confirmed.`
   if (o.received) return o.signed ? null : <Note tone="warn">The contract for this order is not signed yet. <Link to={`/buyer/orders/${id}/track`} className="font-semibold underline">Review and sign</Link></Note>
-  if (o.deliver === d.day && o.left != null) return <Rise><Link to={`/buyer/orders/${id}/track`} className="press focus-ring block rounded-2xl bg-deep p-6 text-deep-foreground active:!scale-100"><p className="opacity-80">{o.arrived != null ? 'The van is at your back gate' : 'On its way'}</p><p className="text-3xl font-semibold tracking-tight">{o.arrived != null ? 'Check your order' : `About ${clock(505 + (o.lateBy ?? 0))}`}</p></Link></Rise>
+  if (o.deliver === d.day && o.left != null) return <Rise><Link to={`/buyer/orders/${id}/track`} className="press focus-ring block rounded-2xl bg-deep p-6 text-deep-foreground active:!scale-100"><p className="opacity-80">{o.arrived != null ? 'The van is at your back gate' : 'On its way'}</p><p className="text-3xl font-semibold tracking-tight">{o.arrived != null ? 'Check your order' : `About ${clock(etaOf(d, o))}`}</p></Link></Rise>
   const yes: Record<string, [string, string]> = {
     yes: [p.asked ? `You agreed to pay ${inr(p.asked)} extra` : 'You agreed', isBegun(o) ? hear : `Meera starts the collection next. ${hear}`], less: [`You will get ${and(p.changed.map((i) => `${kg(p.base[i])} of ${low(o.lines[i].crop)}`))}`, `Meera starts the collection next. ${hear}`],
     nopay: ['You said no to paying extra', 'You still have your order at the agreed price. Meera decides how to go on.'], no: ['You said no', 'Meera looks for another way and asks you again.'],
     swap: [`You asked for ${low(s.swap ?? '')} instead`, s.accepted ? 'Meera accepted. ' + hear : 'Meera checks if it can be supplied. Nothing changes until you both agree.'], day: [`You suggested ${day(s.altDay ?? o.deliver)}`, s.accepted ? 'Meera accepted the new day. ' + hear : 'Meera checks that day and answers you. Nothing changes until then.'],
   }
   if (s.sent === 'buyer' && s.ans) return <Rise><div className="flex flex-wrap items-center gap-3 rounded-2xl bg-ok-soft p-5"><div className="min-w-0 flex-1"><DoneMark className="text-lg">{yes[s.ans][0]}</DoneMark><p className="text-muted-foreground">{statusOf(d, id, 'buyer').label === 'Confirmed' ? `All farms said yes. It arrives ${day(o.deliver)}, before 9 am.` : yes[s.ans][1]}</p></div>{!s.go && !s.accepted && <Button variant="outline" onClick={() => undoAnswer(id)}><Undo2 />Change my answer</Button>}</div></Rise>
+  const more = shorts(d, o)
+  if (more.length && o.confirmedAt) return <Note tone="warn"><b className="font-semibold">{and(more.map((x) => `${kg(x.kg)} of your ${low(x.crop)}`))} is missing.</b> Farah is calling other farms now, and your delivery day stays {day(o.deliver)}.</Note>
   if (statusOf(d, id, 'buyer').label === 'Confirmed') return <Note tone="ok">All farms said yes. Your order arrives {day(o.deliver)}, before 9 am.</Note>
   return <Note>We are asking our farms. {hear} If anything has to change, we ask you first.</Note>
 }

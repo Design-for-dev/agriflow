@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { CROPS } from '@/data/story'
+import { BUYER_NAME, CROPS } from '@/data/story'
 import { clock, day, inr, kg, low } from '@/lib/format'
 import { swap } from '@/lib/motion'
 import { answerEarly, answerInvoice, answerQuestion, forwardEarly, setTile, settleQuestion, useApp } from '@/store/store'
@@ -26,7 +26,7 @@ export default function Questions() {
         {passed && <Ask who="George" from="Passed on by Farah, because it is about money" title="When will my potato money arrive?" done={told && <Told text={told.text} note="George can hear it in Hindi" />}>
           <ReplyChoice items={[{ key: 'a', text: `${inr(1440)} for your 80 kg arrives on Mon 18 Jan.`, note: 'George hears it in Hindi', onSend: () => { answerQuestion('george', `${inr(1440)} for your 80 kg arrives on Mon 18 Jan.`); toast.success('George has your answer') } }]} onOwn={(t) => { answerQuestion('george', t); toast.success('George has your answer') }} />
         </Ask>}
-        {inv.map((i) => { const q = d.invoiceQ[i.id], say = (t: string) => { answerInvoice(i.id, t); toast.success('Answer sent to XYZ') }; return <Ask key={i.id} who="XYZ" from={<>About invoice {i.id}, {day(q.day)}. <TextLink to={`/co-op/orders/${i.order}/money`}>See the money</TextLink></>} title={q.text || q.about} done={q.answer && <Told text={q.answer} note="XYZ can see it on the invoice" />}>
+        {inv.map((i) => { const q = d.invoiceQ[i.id], say = (t: string) => { answerInvoice(i.id, t); toast.success(`Answer sent to ${BUYER_NAME}`) }; return <Ask key={i.id} who={BUYER_NAME} from={<>About invoice {i.id}, {day(q.day)}. {i.order && <TextLink to={`/co-op/orders/${i.order}/money`}>See the money</TextLink>}</>} title={q.text || q.about} done={q.answer && <Told text={q.answer} note={`${BUYER_NAME} can see it on the invoice`} />}>
           <ReplyChoice items={[{ key: 'a', text: 'We are checking the delivery weights. You will have an answer today.', onSend: () => say('We are checking the delivery weights. You will have an answer today.') }, { key: 'b', text: 'The invoice matches what you accepted at delivery. The weights and photos are in your order.', onSend: () => say('The invoice matches what you accepted at delivery. The weights and photos are in your order.') }]} onOwn={say} />
         </Ask> })}
       </ul>}

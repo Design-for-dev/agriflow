@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { ChevronRight, Truck } from 'lucide-react'
-import { CENTRES, CENTRE_IDS, type CentreId } from '@/data/story'
+import { BUYER_NAME, CENTRES, CENTRE_IDS, type CentreId } from '@/data/story'
 import { and, clock, day, dayLong, inr, kg, low, sum } from '@/lib/format'
 import { useApp } from '@/store/store'
 import { buyerOf, deliveryTrips, ledger, orderKg } from '@/store/derive'
@@ -14,7 +14,7 @@ const FARMS: Record<CentreId, [number, number]> = { n: [6, 6], g: [3, 3], e: [4,
 export default function Home() {
   const d = useApp(), needs = coopNeeds(d), big = needs.find((x) => x.big), rest = needs.filter((x) => x !== big)
   const L = ledger(d), week = L.days.filter((x) => x.day >= d.day && x.day <= d.day + 4), inn = sum(week.map((x) => x.inn)), out = sum(week.map((x) => x.pay))
-  const drops = d.day === 13 ? [{ who: 'FreshMart Grocers', what: 'Cauliflower, 120 kg', at: '9:10 am', done: true, crop: 'Cauliflower' }, { who: 'Hilltop Stores', what: 'Onions, 80 kg', at: '11:30 am', done: false, crop: 'Onions' }, { who: 'Valley Grocers', what: 'Cabbage, 40 kg', at: '2:30 pm', done: false, crop: 'Cabbage' }]
+  const drops = d.day === 13 ? [{ who: BUYER_NAME, what: 'Cauliflower, 120 kg', at: '9:10 am', done: true, crop: 'Cauliflower' }, { who: 'Hilltop Stores', what: 'Onions, 80 kg', at: '11:30 am', done: false, crop: 'Onions' }, { who: 'Valley Grocers', what: 'Cabbage, 40 kg', at: '2:30 pm', done: false, crop: 'Cabbage' }]
     : deliveryTrips(d, d.day).flatMap((t) => t.drops.map((x) => ({ who: buyerOf(d.orders[x.order]), what: and(x.items.map((i) => `${low(i.crop)}, ${kg(i.kg)}`)).replace(/^./, (c) => c.toUpperCase()), at: clock(x.at), done: !!d.orders[x.order].received, crop: x.items[0].crop as string })))
   return (
     <Page>

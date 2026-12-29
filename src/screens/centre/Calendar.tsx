@@ -3,10 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CROPS, WEEK_START, type Crop } from '@/data/story'
-import { HARVESTS } from '@/data/farms'
+import { HARVESTS, SURVEY } from '@/data/farms'
 import { day, dayShort, kg, low, plural, range } from '@/lib/format'
 import { useApp } from '@/store/store'
-import { expectAt, harvestRows } from '@/store/farms'
+import { expectAt, harvestRows, surveyFarms, toAsk } from '@/store/farms'
 import { weekOf } from '@/store/derive'
 import { CropImage, Face, Page, PageHead, Section, Segments, StatusBadge } from '@/components/agri/bits'
 import { cropChecks } from './needs'
@@ -16,14 +16,16 @@ const X0 = 4, X1 = 60, TICKS = [4, 11, 18, 25, 32, 39, 46, 53], pct = (n: number
 export default function Calendar() {
   const d = useApp(), go = useNavigate(), [q] = useSearchParams(), [view, setView] = useState<'farm' | 'week'>('farm')
   const rows = harvestRows(d), crops = [...new Set(rows.map((r) => r.crop))], [crop, setCrop] = useState<Crop>(() => (q.get('crop') as Crop) || 'Cauliflower')
+  const all = surveyFarms(d), left = toAsk(d).length
   const due = cropChecks(d).map((k) => HARVESTS.find((h) => h.key === k)!), list = rows.filter((r) => r.crop === crop)
   return (
     <Page>
       <PageHead title="Harvest calendar"><Button onClick={() => void go('/centre/planting')}><Plus />Record a planting</Button></PageHead>
-      {due.length > 0 && <Section title="Check before harvest" className="mb-10"><ul className="grid gap-4 md:grid-cols-2">{due.map((h) => <li key={h.key}><Link to={`/centre/crops/${h.key}`} className="press focus-ring flex items-center gap-4 rounded-xl border p-3 pr-4 hover:border-ring"><CropImage crop={h.crop} alt="" className="size-16" w={200} /><span className="min-w-0 flex-1"><span className="block font-semibold">{h.farm}’s {low(h.crop)}</span><span className="block text-sm text-muted-foreground">Ready {range(h.from, h.to)}, {kg(h.kg)}</span></span><StatusBadge tone={h.checkBy! - d.day <= 2 ? 'warn' : 'done'}>By {day(h.checkBy!)}</StatusBadge></Link></li>)}</ul></Section>}
+      <Link to="/centre/survey" className="press focus-ring mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-leaf-soft p-5 active:!scale-100"><span className="min-w-0 flex-1 basis-64"><span className="block text-lg leading-snug font-semibold">{SURVEY.month} farm survey</span><span className="block text-muted-foreground">{left ? `${all.length - left} of ${all.length} farms have answered` : `All ${all.length} farms have answered. The next one starts on Mon 1 Feb.`}</span><span aria-hidden className="mt-2.5 block h-2 max-w-sm overflow-hidden rounded-full bg-background"><span className="block h-full origin-left rounded-full bg-primary transition-transform duration-(--dur-slow) ease-out" style={{ transform: `scaleX(${1 - left / all.length})` }} /></span></span><span className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold text-white">{left ? `Ask ${plural(left, 'farm')}` : 'See the answers'}</span></Link>
+      {due.length > 0 && !left && <Section title="Check before harvest" className="mb-10"><ul className="grid gap-4 md:grid-cols-2">{due.map((h) => <li key={h.key}><Link to={`/centre/crops/${h.key}`} className="press focus-ring flex items-center gap-4 rounded-xl border p-3 pr-4 hover:border-ring"><CropImage crop={h.crop} alt="" className="size-16" w={200} /><span className="min-w-0 flex-1"><span className="block font-semibold">{h.farm}’s {low(h.crop)}</span><span className="block text-sm text-muted-foreground">Ready {range(h.from, h.to)}, {kg(h.kg)}</span></span><StatusBadge tone={h.checkBy! - d.day <= 2 ? 'warn' : 'done'}>By {day(h.checkBy!)}</StatusBadge></Link></li>)}</ul></Section>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <Segments label="View" value={view} onChange={setView} items={[{ id: 'farm', label: 'Farm by farm' }, { id: 'week', label: 'Week by week' }]} />
-        {view === 'farm' && <div className="flex gap-1" role="group" aria-label="Crop">{crops.map((c) => <button key={c} type="button" aria-pressed={c === crop} onClick={() => setCrop(c)} className={cn('press focus-ring flex h-11 items-center gap-2 rounded-lg border border-transparent px-2 text-sm font-medium hover:bg-muted', c === crop && 'border-primary bg-leaf-soft')}><CropImage crop={c} alt="" className="size-7 rounded-md" w={64} /><span className="max-lg:sr-only">{c}</span></button>)}</div>}
+        {view === 'farm' && <div className="flex gap-1" role="group" aria-label="Crop">{crops.map((c) => <button key={c} type="button" aria-pressed={c === crop} onClick={() => setCrop(c)} className={cn('press focus-ring flex h-11 items-center gap-2 rounded-lg border border-transparent px-2 text-sm font-medium hover:bg-muted', c === crop && 'border-primary bg-leaf-soft')}><CropImage crop={c} alt="" className="size-7 rounded-md" w={64} /><span className={c === crop ? 'max-lg:sr-only' : 'max-xl:sr-only'}>{c}</span></button>)}</div>}
       </div>
       {view === 'farm' ? <div className="scroll-quiet overflow-x-auto"><div className="min-w-[640px]">
         <div className="grid grid-cols-[150px_minmax(0,1fr)] items-end pt-4 pb-1 text-xs text-muted-foreground"><span>{plural(list.length, 'farm')}</span><span className="relative h-4">{TICKS.map((t) => <span key={t} className="absolute" style={{ left: pct(t) }}>{dayShort(t)}</span>)}</span></div>

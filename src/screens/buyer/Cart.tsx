@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import type { Crop } from '@/data/story'
+import { TERMS, type Crop } from '@/data/story'
 import { day, inr, kg, low, plural } from '@/lib/format'
 import { leave } from '@/lib/motion'
 import { mut, placeOrder, setCart, setRule, useApp } from '@/store/store'
@@ -44,7 +44,7 @@ export default function Cart() {
                   </div></motion.li>) })}</AnimatePresence></ul></>}
               {c.low.length > 0 && <><h2 className="mt-8 flex items-center gap-2 border-b pb-3 font-semibold"><Truck className="size-5 text-primary" aria-hidden />Lower price, arrives by {day(lowDay(d))}</h2><ul className="divide-y">{c.low.map((l) => <li key={l.lot.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-5 sm:grid-cols-[auto_minmax(0,1fr)_13rem_6rem]"><CropImage crop={l.lot.crop} alt="" className="size-20 rounded-2xl" w={220} /><div><p className="text-lg leading-tight font-semibold">{l.lot.crop}, second quality</p><p className="text-muted-foreground">{inr(l.lot.price)} a kg. {l.lot.flaw}</p></div><div className="flex justify-end gap-1 max-sm:col-start-2 max-sm:justify-start"><KgStepper value={l.kg} min={1} max={l.lot.left} step={1} label={l.lot.crop} onChange={(v) => setCart((x) => { x.low[l.lot.id] = v })} /><Button variant="ghost" size="icon" aria-label={`Remove ${low(l.lot.crop)}`} onClick={() => setCart((x) => { delete x.low[l.lot.id] })}><Trash2 className="text-muted-foreground" /></Button></div><Money n={l.total} className="justify-self-end text-lg font-semibold max-sm:col-start-3 max-sm:row-start-1" /></li>)}</ul></>}
             </div>
-            <Sum note="You pay only for what you accept, within 14 days of delivery."><Button size="xl" className="w-full" disabled={c.over.length > 0} onClick={() => void go('/buyer/delivery')}>Continue to delivery</Button>{c.over.length > 0 && <p className="mt-2 text-sm font-medium text-bad" role="alert">Change {c.over.map((x) => low(x.crop)).join(', ')} first.</p>}</Sum>
+            <Sum note="You pay only for what you accept, after delivery."><Button size="xl" className="w-full" disabled={c.over.length > 0} onClick={() => void go('/buyer/delivery')}>Continue to delivery</Button>{c.over.length > 0 && <p className="mt-2 text-sm font-medium text-bad" role="alert">Change {c.over.map((x) => low(x.crop)).join(', ')} first.</p>}</Sum>
           </div>
         )}
       </Page>
@@ -65,9 +65,10 @@ export function Delivery() {
           <div className="flex flex-col gap-9">
             {c.lines.length > 0 && <section><h2 className="mb-1 text-lg font-semibold">When should it arrive?</h2><p className="text-muted-foreground">46 of our last 50 deliveries came on time.</p><div className="mt-3 flex flex-wrap items-center gap-8"><DayCalendar first={firstDay(d)} className="rounded-2xl border p-3 [--cell-size:--spacing(10)]" /><div><p className="text-3xl font-semibold tracking-tight">{day(n)}</p><p className="text-muted-foreground">In {plural(n - d.day, 'day')}, before 9 am</p></div></div>{c.over.length > 0 && <Note tone="warn" className="mt-3">There is not enough {c.over.map((x) => low(x.crop)).join(' and ')} on this day. {enough(c.over[0].crop, c.over[0].kg)} <TextLink to="/buyer/cart" className="text-warn underline">Change the cart</TextLink></Note>}</section>}
             <section><h2 className="mb-3 text-lg font-semibold">Where should we deliver?</h2><div role="radiogroup" className="grid gap-3 sm:grid-cols-2">{d.places.map((p, i) => <div key={i} className="relative"><Choice on={d.cart.place === i} onPick={() => setCart((x) => { x.place = i })} title={p.name} note={`${p.address}, ${p.pin}`} className="h-full pr-14" /><Button variant="ghost" size="icon" className="absolute top-1 right-1" aria-label={`Edit ${p.name}`} onClick={() => setEd({ i, p: { ...p } })}><Pencil /></Button></div>)}</div><Button variant="outline" className="mt-3" onClick={() => setEd({ i: -1, p: { name: '', address: '', pin: '', phone: '' } })}><Plus />Add an address</Button></section>
+            <section><h2 className="mb-3 text-lg font-semibold">When would you like to pay?</h2><div role="radiogroup" aria-label="When to pay" className="grid gap-3 sm:grid-cols-2">{TERMS.filter((t) => t <= d.credit.amart).map((t) => <Choice key={t} on={d.cart.terms === t} onPick={() => setCart((x) => { x.terms = t })} title={`${t} days after delivery`} note={`By ${day(n + t)}, at the same price`} />)}</div></section>
             <section><Label htmlFor="note" className="mb-2 text-lg font-semibold">Note for the co-op</Label><Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => setCart((x) => { x.note = note })} placeholder="For example, which gate to use" className="min-h-24" maxLength={400} /></section>
           </div>
-          <Sum note="Nothing to pay today. You pay only for what you accept, within 14 days of delivery."><Button size="xl" className="w-full" disabled={c.over.length > 0} onClick={() => { setCart((x) => { x.note = note }); const id = placeOrder(); void go(`/buyer/placed/${id}`) }}>Place order</Button></Sum>
+          <Sum note={`Nothing to pay today. You pay by ${day(n + d.cart.terms)}, and only for what you accept.`}><Button size="xl" className="w-full" disabled={c.over.length > 0} onClick={() => { setCart((x) => { x.note = note }); const id = placeOrder(); void go(`/buyer/placed/${id}`) }}>Place order</Button></Sum>
         </div>
       </Page>
       <AddressSheet key={ed ? ed.i : 'x'} ed={ed} onClose={() => setEd(null)} />

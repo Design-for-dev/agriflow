@@ -1,32 +1,224 @@
 [
-  {"id": "00-title", "at": 0.4, "end": 5.0, "text": "AgriFlow. One order everyone can trust, from field to shop."},
-  {"id": "01-question", "at": 5.3, "end": 14.0, "text": "How might we help farmers, co-op managers and buyers keep their promises to each other, when supply changes after an order is confirmed?"},
-  {"id": "02-voices", "at": 14.5, "end": 24.0, "text": "Today, one broken promise hurts everyone. The buyer's order gets cut. The co-op manager finds out last. And the farmer's crop is turned away."},
-  {"id": "03-chapter", "at": 24.4, "end": 28.0, "text": "So let's follow one order where a farm falls short."},
-  {"id": "04-asked", "at": 28.5, "end": 38.9, "text": "A week before pickup, the co-op asks Suresh for forty kilos of tomatoes. He sees the price, and the quality checks, before he harvests."},
-  {"id": "05-gap-a", "at": 40.02, "end": 50.22, "text": "Then another farm isn't ready, and the order is thirty kilos short. Farah, the centre manager, calls backup farms that have tomatoes."},
-  {"id": "05-gap-b", "at": 50.62, "end": 53.82, "text": "The gap closes, and the buyer's order doesn't change."},
-  {"id": "06-weigh-a", "at": 54.52, "end": 61.12, "text": "On pickup day, Arun checks the tomatoes at the farm. Three kilos are cracked, so they are kept apart."},
-  {"id": "06-weigh-b", "at": 61.62, "end": 69.82, "text": "He weighs the rest next to Suresh, so they both see the number, and takes a photo of the scale as proof."},
-  {"id": "07-agree-a", "at": 70.55, "end": 77.75, "text": "Suresh gets the same weight and the same photos, and can say if anything is wrong."},
-  {"id": "07-agree-b", "at": 78.15, "end": 84.25, "text": "Thirty-seven good kilos, at twenty-two rupees a kilo, is eight hundred and fourteen rupees."},
-  {"id": "08-same-a", "at": 84.7, "end": 88.1, "text": "Farah sees thirty-seven kilos."},
-  {"id": "08-same-b", "at": 88.4, "end": 93.8, "text": "Meera, the co-op manager, sees the same thirty-seven. One event, one number."},
-  {"id": "09-paid", "at": 94.5, "end": 102.1, "text": "And on Monday, the money is there, on the day Suresh was told. A farm fell short, and the promise was still kept."},
-  {"id": "10-weight-a", "at": 102.46, "end": 107.66, "text": "Now, the biggest problems. In two studies, about half of growers didn't trust the weighing."},
-  {"id": "10-weight-b", "at": 108.06, "end": 118.06, "text": "So the weighing happens at the farm, next to the farmer. A photo of the scale goes with it, and the farmer says if it is right."},
-  {"id": "10-weight-c", "at": 118.46, "end": 123.16, "text": "We would count weight questions. Fewer could keep more farmers supplying."},
-  {"id": "11-cash-a", "at": 123.66, "end": 129.86, "text": "For the co-op, high sales can hide a cash gap. Buyers can take weeks to pay. Farmers can't wait."},
-  {"id": "11-cash-b", "at": 130.36, "end": 137.26, "text": "So Meera sees her cash for each day. Here, she is short on Monday, and knows five days before."},
-  {"id": "11-cash-c", "at": 137.66, "end": 142.16, "text": "An earlier warning could mean fewer rushed loans, and fewer late payments."},
-  {"id": "12-cut-a", "at": 142.66, "end": 147.36, "text": "For buyers, one review said half the items were cancelled twelve hours later."},
-  {"id": "12-cut-b", "at": 147.66, "end": 153.86, "text": "Here, an order stays a request until every farm says yes. Only then is it confirmed."},
-  {"id": "12-cut-c", "at": 154.26, "end": 158.46, "text": "Fewer cut orders could mean buyers stay, and order more."},
-  {"id": "13-late-a", "at": 158.96, "end": 162.46, "text": "Buyers also complain that bad news comes too late."},
-  {"id": "13-late-b", "at": 162.76, "end": 169.86, "text": "So the co-op asks early, with a plan ready. The buyer can agree, or pick another way."},
-  {"id": "13-late-c", "at": 170.26, "end": 174.76, "text": "More days of warning could keep part of the sale, instead of losing it all."},
-  {"id": "14-all", "at": 175.36, "end": 185.76, "text": "In all, twenty-six problems are handled on screen. One is still open, and two are left for later. Nothing has been tested with real users yet."},
-  {"id": "15-measure", "at": 186.36, "end": 198.76, "text": "One number matters most: orders delivered as last agreed with the buyer. Around it, we would watch farmer replies, days to payment, and rejected produce."},
-  {"id": "16-business", "at": 199.36, "end": 212.26, "text": "For the business, that could mean fewer lost sales, less money lost on rejected produce, smaller loans, and more orders with the same team. These are examples, not a forecast."},
-  {"id": "17-end", "at": 212.86, "end": 219.26, "text": "Every screen you saw works. Open the prototype, and follow an order yourself."}
+ {
+  "id": "title-0",
+  "at": 0.4,
+  "end": 4.12,
+  "text": "AgriFlow. One order everyone can trust, from field to shop."
+ },
+ {
+  "id": "question-0",
+  "at": 5.3,
+  "end": 13.43,
+  "text": "How might we help farmers, co-op managers and buyers keep their promises to each other, when supply changes after an order is confirmed?"
+ },
+ {
+  "id": "voices-0",
+  "at": 14.5,
+  "end": 23.7,
+  "text": "Today, one broken promise hurts everyone. The buyer's order gets cut. The co-op manager finds out last. And the farmer's crop is turned away."
+ },
+ {
+  "id": "ch3-0",
+  "at": 24.4,
+  "end": 27.04,
+  "text": "So let's follow one order where a farm falls short."
+ },
+ {
+  "id": "b1-0",
+  "at": 28.51,
+  "end": 33.01,
+  "text": "A week before pickup, the co-op asks Suresh for forty kilos of tomatoes."
+ },
+ {
+  "id": "b1-1",
+  "at": 34.74,
+  "end": 38.2,
+  "text": "He sees the price, and the quality checks, before he harvests."
+ },
+ {
+  "id": "b2-0",
+  "at": 40.15,
+  "end": 44.1,
+  "text": "Then another farm isn't ready, and the order is thirty kilos short."
+ },
+ {
+  "id": "b2-1",
+  "at": 44.38,
+  "end": 46.86,
+  "text": "Farah calls backup farms that have tomatoes."
+ },
+ {
+  "id": "b2-2",
+  "at": 50.78,
+  "end": 53.68,
+  "text": "The gap closes, and the buyer's order doesn't change."
+ },
+ {
+  "id": "b4-0",
+  "at": 54.54,
+  "end": 60.86,
+  "text": "On pickup day, Arun checks the tomatoes at the farm. Three kilos are cracked, so they are kept apart."
+ },
+ {
+  "id": "b4-1",
+  "at": 61.14,
+  "end": 67.11,
+  "text": "He weighs the rest next to Suresh, so they both see the number, and takes a photo of the scale as proof."
+ },
+ {
+  "id": "b5-0",
+  "at": 70.63,
+  "end": 75.46,
+  "text": "Suresh gets the same weight and the same photos, and can say if anything is wrong."
+ },
+ {
+  "id": "b5-1",
+  "at": 80.32,
+  "end": 84.13,
+  "text": "Thirty-seven good kilos earn him eight hundred and fourteen rupees."
+ },
+ {
+  "id": "b6-0",
+  "at": 84.84,
+  "end": 86.76,
+  "text": "Farah sees thirty-seven kilos."
+ },
+ {
+  "id": "b6-1",
+  "at": 88.5,
+  "end": 93.35,
+  "text": "Meera, the co-op manager, sees the same thirty-seven. One event, one number."
+ },
+ {
+  "id": "b7-0",
+  "at": 94.43,
+  "end": 101.39,
+  "text": "And on Monday, the money is there, on the day Suresh was told. A farm fell short, and the promise was still kept."
+ },
+ {
+  "id": "pf1-0",
+  "at": 102.67,
+  "end": 107.48,
+  "text": "Now, the biggest problems. In two studies, about half of growers didn't trust the weighing."
+ },
+ {
+  "id": "pf1-1",
+  "at": 107.53,
+  "end": 109.87,
+  "text": "So it happens at the farm, next to the farmer."
+ },
+ {
+  "id": "pf1-2",
+  "at": 110.61,
+  "end": 112.22,
+  "text": "A photo of the scale goes with it."
+ },
+ {
+  "id": "pf1-3",
+  "at": 113.6,
+  "end": 115.31,
+  "text": "And the farmer says if it is right."
+ },
+ {
+  "id": "pf1-4",
+  "at": 118.29,
+  "end": 121.81,
+  "text": "We would count weight questions. Fewer could keep more farmers supplying."
+ },
+ {
+  "id": "pc1-0",
+  "at": 123.64,
+  "end": 129.53,
+  "text": "For the co-op, high sales can hide a cash gap. Buyers can take weeks to pay. Farmers can't wait."
+ },
+ {
+  "id": "pc1-1",
+  "at": 129.72,
+  "end": 132.24,
+  "text": "So Meera sees her profit after every cost."
+ },
+ {
+  "id": "pc1-2",
+  "at": 132.59,
+  "end": 137.17,
+  "text": "And her cash for each day. She is short on Monday, and knows five days before."
+ },
+ {
+  "id": "pc1-3",
+  "at": 137.39,
+  "end": 141.33,
+  "text": "An earlier warning could mean fewer rushed loans, and fewer late payments."
+ },
+ {
+  "id": "pb1-0",
+  "at": 141.93,
+  "end": 146.27,
+  "text": "For buyers, one review said half the items were cancelled twelve hours later."
+ },
+ {
+  "id": "pb1-1",
+  "at": 146.55,
+  "end": 150.3,
+  "text": "Here, an order stays a request until every farm says yes."
+ },
+ {
+  "id": "pb1-2",
+  "at": 151.44,
+  "end": 153.02,
+  "text": "Only then is it confirmed."
+ },
+ {
+  "id": "pb1-3",
+  "at": 153.3,
+  "end": 156.37,
+  "text": "Fewer cut orders could mean buyers stay, and order more."
+ },
+ {
+  "id": "pb2-0",
+  "at": 158.25,
+  "end": 161.14,
+  "text": "Buyers also complain that bad news comes too late."
+ },
+ {
+  "id": "pb2-1",
+  "at": 161.59,
+  "end": 164.16,
+  "text": "So the co-op asks early, with a plan ready."
+ },
+ {
+  "id": "pb2-2",
+  "at": 165.32,
+  "end": 167.58,
+  "text": "The buyer can agree, or pick another way."
+ },
+ {
+  "id": "pb2-3",
+  "at": 168.46,
+  "end": 172.37,
+  "text": "More days of warning could keep part of the sale, instead of losing it all."
+ },
+ {
+  "id": "grid-0",
+  "at": 174.68,
+  "end": 182.35,
+  "text": "In all, twenty-four problems are handled on screen, and two are left for later. Nothing has been tested with real users yet."
+ },
+ {
+  "id": "measure-0",
+  "at": 185.68,
+  "end": 195.76,
+  "text": "One number matters most: orders delivered as last agreed with the buyer. Around it, we would watch farmer replies, days to payment, and rejected produce."
+ },
+ {
+  "id": "business-0",
+  "at": 198.68,
+  "end": 209.91,
+  "text": "For the business, that could mean fewer lost sales, less money lost on rejected produce, smaller loans, and more orders with the same team. These are examples, not a forecast."
+ },
+ {
+  "id": "end-0",
+  "at": 212.18,
+  "end": 216.76,
+  "text": "Every screen you saw works. Open the prototype, and follow an order yourself."
+ }
 ]

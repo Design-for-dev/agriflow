@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, Suspense, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ChevronsUpDown, LogOut, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
@@ -26,7 +26,7 @@ export function RoleShell({ role, items, person, place, face, base }: { role: Ro
       </Sidebar>
       <main id="main" className="min-w-0 flex-1 bg-background">
         <div className="sticky top-(--demo-h) z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 md:hidden"><SidebarTrigger className="size-11" aria-label="Open the menu" /><span className="flex items-center gap-2 font-semibold"><Mark className="size-7" />AgriFlow</span></div>
-        <Outlet />
+        <Suspense fallback={<div className="min-h-[60vh]" />}><Outlet /></Suspense>
       </main>
     </SidebarProvider>
   )

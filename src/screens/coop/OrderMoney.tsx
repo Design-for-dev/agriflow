@@ -1,10 +1,10 @@
-import { Navigate, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { CENTRES, CROPS } from '@/data/story'
 import { day, inr, kg, own, plural, sum } from '@/lib/format'
 import { payFarms, useApp } from '@/store/store'
-import { buyerOf, good, itemsText, linesFor, loadFor, orderKg, orderMoney, payDay, payFarmsDay, planOf } from '@/store/derive'
+import { buyerOf, good, invoicesOf, itemsText, linesFor, loadFor, orderKg, orderMoney, payDay, payFarmsDay, planOf, termsOf } from '@/store/derive'
 import { Face, Note, Page, PageHead, Pair, Section, StatusBadge, TextLink } from '@/components/agri/bits'
 import { RATE, deepMoney } from './moneyData'
 import { cn } from '@/lib/utils'
@@ -16,6 +16,7 @@ export default function OrderMoney() {
   const farms = linesFor(o).filter((f) => f.ans !== 'no' && f.kg > 0).map((f) => { const l = loadFor(d, id, f), n = l ? good(l) : f.kg; return { ...f, n, pay: n * CROPS[f.crop].farm } })
   const others = planOf(d, id).jobs.filter((j) => j.centre !== 'n' && j.collect.length).map((j) => ({ c: CENTRES[j.centre], n: sum(j.collect.map((x) => x.kg)), pay: sum(j.collect.map((x) => x.kg * CROPS[x.crop].farm)) }))
   const pay = payFarmsDay(o), due = payDay(o), rest = Math.max(0, m.keep), parts = [['Farmers', raw.farm, 'bg-primary'], ['Transport', raw.transport, 'bg-chart-3'], ['Co-op keeps', rest, 'bg-chart-2']] as const, all = sum(parts.map((x) => x[1]))
+  const inv = o.signed ? invoicesOf(d, o.buyer).find((i) => i.order === id && !i.paid) : undefined
   return (
     <Page>
       <PageHead title={`Money for order ${id}`} sub={`${B}, ${itemsText(o).toLowerCase()}, ${done ? 'delivered' : 'for'} ${day(o.deliver)}`} back={{ to: `/co-op/orders/${id}`, label: `Order ${id}` }} />
@@ -42,8 +43,8 @@ export default function OrderMoney() {
           </Section>}
         </div>
         <aside className="flex h-fit flex-col gap-6 lg:sticky lg:top-[calc(var(--demo-h)+24px)]">
-          <div className="rounded-2xl border p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{own(B)} contract</h2><StatusBadge tone={o.buyerPaid ? 'ok' : done ? 'warn' : 'done'}>{o.buyerPaid ? 'Paid' : done ? 'Not paid yet' : 'After delivery'}</StatusBadge></div><p className="mt-2 text-2xl font-semibold">{inr(m.buyer)}</p><p className="text-muted-foreground">{o.buyerPaid ? `Paid on ${day(o.buyerPaid)}` : `Due ${day(due)}, 14 days after delivery`}</p></div>
-          <div><h2 className="font-semibold">The wait</h2><div className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-sm font-semibold"><span>{day(pay)}</span><span className="relative h-1.5 rounded-full bg-chart-3"><span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 whitespace-nowrap">{m.days} days</span></span><span>{day(due)}</span></div><div className="mt-1 flex justify-between text-sm text-muted-foreground"><span>Farmers paid</span><span>Buyer pays</span></div><p className="mt-3">The co-op covers {inr(m.farm)} for {m.days} days.</p></div>
+          <div className="rounded-2xl border p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">{own(B)} contract</h2><StatusBadge tone={o.buyerPaid ? 'ok' : done ? 'warn' : 'done'}>{o.buyerPaid ? 'Paid' : done ? 'Not paid yet' : 'After delivery'}</StatusBadge></div><p className="mt-2 text-2xl font-semibold">{inr(m.buyer)}</p><p className="text-muted-foreground">{o.buyerPaid ? `Paid on ${day(o.buyerPaid)}` : `Due ${day(due)}, ${termsOf(o)} days after delivery`}</p>{inv && <Button variant="outline" className="mt-4 w-full" asChild><Link to={`/co-op/loans?new=${inv.id}`}>Borrow against this contract</Link></Button>}</div>
+          <div><h2 className="font-semibold">The wait</h2><div className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-sm font-semibold"><span>{day(pay)}</span><span className="relative h-1.5 rounded-full bg-chart-3"><span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 whitespace-nowrap">{m.days} days</span></span><span>{day(due)}</span></div><div className="mt-1 flex justify-between text-sm text-muted-foreground"><span>Farmers paid</span><span>Buyer pays</span></div><p className="mt-3">The co-op covers {inr(m.farm)} for {m.days} days.{!done && ' You can borrow against the contract as soon as the buyer signs it at delivery.'}</p></div>
           {lost > 0 && <Note tone="warn">The rejected produce cost the co-op {inr(lost)}. {r ? <TextLink to={`/co-op/orders/${id}`} className="text-warn underline">Decide what to do with it</TextLink> : o.rejects[0].decision === 'lower' ? 'You listed it at a lower price to win some of that back.' : ''}</Note>}
         </aside>
       </div>

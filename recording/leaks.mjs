@@ -10,8 +10,8 @@ async function scan(role, day) {
     const hit = (re, why) => { const m = [...new Set([...t.matchAll(re)].map((m) => t.slice(Math.max(0, m.index - 45), m.index + 45).replace(/\n/g, ' ')))]; if (m.length) out.push(`${role} ${day ?? 'day 1'} ${x}: ${why}: ${m.slice(0, 3).join('  ||  ')}`) }
     if (role === 'staff') hit(/₹/g, 'price shown to staff')
     if (role === 'centre') { hit(/(buyer pays|co-op keeps|margin|loan|profit|contract)/gi, 'money word shown to centre'); hit(new RegExp(`₹(${price.join('|')}) a kg`, 'g'), 'maybe a buyer price') }
-    if (role === 'farmer') { hit(/(buyer pays|co-op keeps|margin|loan|profit)/gi, 'money word shown to farmer'); hit(/(XYZ|Green Lane|CityFresh|FreshMart|Hilltop|Valley Grocers)/g, 'buyer name shown to farmer') }
-    if (role === 'buyer') { hit(/(farmers? (is|are|gets?) paid|co-op keeps|margin|loan|profit)/gi, 'co-op money shown to buyer'); hit(/(Suresh|Lakshmi|Ravi|Anita|Mohan|Deepa|Kiran|George|Harish|Joseph|Farah)/g, 'person at the centre shown to buyer'); hit(/(FreshMart|CityFresh|Hilltop|Valley Grocers|Green Lane)/g, 'another buyer shown') }
+    if (role === 'farmer') { hit(/(buyer pays|co-op keeps|margin|loan|profit)/gi, 'money word shown to farmer'); hit(/(A\.Mart|FreshMart|Hilltop|Valley Grocers)/g, 'buyer name shown to farmer') }
+    if (role === 'buyer') { hit(/(farmers? (is|are|gets?) paid|co-op keeps|margin|loan|profit)/gi, 'co-op money shown to buyer'); hit(/(Suresh|Lakshmi|Ravi|Anita|Mohan|Deepa|Kiran|George|Harish|Joseph)/g, 'person at the centre shown to buyer'); hit(/(FreshMart|Hilltop|Valley Grocers)/g, 'another buyer shown') }
   }
   await c.close()
 }

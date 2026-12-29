@@ -9,6 +9,7 @@ import { acceptJob, addFarm, centreSays, farmAnswers, now, suggestFarms, tellMee
 import { buyerOf, collectDay, farmsFor, good, jobHere, linesFor, loadFor, needHere, orderKg, shareReady, shorts, statusOf, stepsOf, waiting } from '@/store/derive'
 import { CropImage, DoneMark, Face, HarvestRange, KgStepper, Note, Page, PageHead, Roll, Section, StatusBadge } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
+import { Talks } from '@/components/agri/ordertalk'
 import { Conversation } from '@/components/agri/talk'
 import { Details } from '@/components/agri/panels'
 import type { FarmLine, Order } from '@/store/types'
@@ -34,7 +35,7 @@ export default function Request() {
       {!o.accepted ? <Choose id={id} /> : <Answers id={id} />}
       <div className="mt-11 grid gap-x-12 gap-y-9 lg:grid-cols-2">
         <Section title="Quality checks" sub={`Set by ${buyerOf(o)}. Up to ${o.lines[0].tol}% small defects is fine.`}><ul className="divide-y">{o.lines.map((l) => <li key={l.crop} className="flex items-center gap-3.5 py-3"><CropImage crop={l.crop} alt="" /><div><p className="font-semibold">{l.crop}</p><p className="text-sm text-muted-foreground">{list(l.checks)}. {l.size}.</p></div></li>)}</ul></Section>
-        <Section title="Messages with Meera" sub="Meera talks to the buyer for you."><Conversation msgs={o.toCentre.n ?? []} me={['n']} names={{ coop: 'Meera' }} today={d.day} label="Meera" onSend={(t) => centreSays(id, t)} />{job?.receive.map((r) => <p key={r.crop} className="mt-3 text-sm text-muted-foreground">Ozar centre brings {kg(r.kg)} of {low(r.crop)} to you on {day(job.pickup)}.</p>)}</Section>
+        <Section title="Messages"><Talks id={id} role="centre" other="Only Meera" count={o.toCentre.n?.length ?? 0}><Conversation msgs={o.toCentre.n ?? []} me={['n']} names={{ coop: 'Meera' }} today={d.day} label="Meera" onSend={(t) => centreSays(id, t)} /></Talks>{job?.receive.map((r) => <p key={r.crop} className="mt-3 text-sm text-muted-foreground">Ozar centre brings {kg(r.kg)} of {low(r.crop)} to you on {day(job.pickup)}.</p>)}</Section>
       </div>
     </Page>
   )

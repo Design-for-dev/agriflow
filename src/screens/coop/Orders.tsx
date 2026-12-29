@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarDays, Search, X } from 'lucide-react'
+import { CalendarDays, FileSpreadsheet, Search, X } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -24,7 +24,7 @@ export default function Orders() {
   const buyers = [...new Map(rows.map((x) => [x.o.buyer, buyerOf(x.o)]))].sort((a, b) => a[1].localeCompare(b[1]))
   return (
     <Page>
-      <PageHead title="Orders" />
+      <PageHead title="Orders"><Button variant="outline" asChild><Link to="/co-op/orders/import"><FileSpreadsheet />Import from Excel</Link></Button></PageHead>
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-60 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by buyer, crop or order number" aria-label="Search orders" className="h-11 pl-10" /></div>
         <Select value={buyer} onValueChange={setB}><SelectTrigger className="h-11! w-44" aria-label="Buyer"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="any">Every buyer</SelectItem>{buyers.map(([k, t]) => <SelectItem key={k} value={k}>{t}</SelectItem>)}</SelectContent></Select>

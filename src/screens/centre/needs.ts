@@ -1,3 +1,5 @@
+import { SURVEY } from '@/data/farms'
+import { cropsOf, toAsk } from '@/store/farms'
 import type { NeedRow } from '@/components/agri/needs'
 import type { Data, Order } from '@/store/types'
 import { and, cap, day, kg, low, plural, sum } from '@/lib/format'
@@ -28,6 +30,7 @@ export function centreNeeds(d: Data): NeedRow[] {
   openDisputes(d).forEach((q) => out.push({ id: q.id, title: `${q.farmer} says their weight is wrong`, text: `Order ${q.about}. ${q.about === '1031' ? 'They say 52 kg, the invoice says 48 kg. ' : ''}Photos are ready.`, when: 'By 5 pm', to: '/centre/disputes', cta: 'Check photos', crops: ['Tomatoes'] }))
   const t = tripsToApprove(d); if (t.length) out.push({ id: 'trips', title: 'Trips are ready to approve', text: `${plural(t.length, 'trip')}. Farmers and buyers get their times when you approve.`, when: 'By 6 pm', to: '/centre/trips', cta: 'Check trips', crops: [] })
   const p = toCheck(d); if (p.length) out.push({ id: 'photos', title: `${plural(p.length, 'load')} to check`, text: and(p.map((l) => `${kg(l.weighed - l.bad)} of ${low(l.crop)} from ${l.farm}`)).replace(/^./, (x) => x.toUpperCase()) + '.', when: 'Today', to: '/centre/quality', cta: 'Check photos', crops: p.map((l) => l.crop) })
-  const c = cropChecks(d); if (c.length) out.push({ id: 'crops', title: `${plural(c.length, 'crop')} ${c.length > 1 ? 'need' : 'needs'} a check before harvest`, text: c.length > 1 ? 'Harish’s carrots, then Vijay’s tomatoes.' : c[0] === 'harish' ? 'Harish’s carrots.' : 'Vijay’s tomatoes.', when: 'By Fri 15 Jan', to: '/centre/calendar', cta: 'See crops', crops: ['Carrots', 'Tomatoes'].slice(0, c.length) })
+  const ask = toAsk(d); if (ask.length && d.day <= SURVEY.by) out.push({ id: 'survey', title: `${plural(ask.length, 'farm')} still to ask about ${SURVEY.month}’s crops`, text: `${and(ask)}. The harvest calendar needs their answers.`, when: `By ${day(SURVEY.by)}`, to: '/centre/survey', cta: 'Ask them', crops: cropsOf(d, ask[0]).slice(0, 2).map((x) => x.crop) })
+  const c = cropChecks(d); if (c.length && !ask.length) out.push({ id: 'crops', title: `${plural(c.length, 'crop')} ${c.length > 1 ? 'need' : 'needs'} a check before harvest`, text: c.length > 1 ? 'Harish’s carrots, then Vijay’s tomatoes.' : c[0] === 'harish' ? 'Harish’s carrots.' : 'Vijay’s tomatoes.', when: 'By Fri 15 Jan', to: '/centre/calendar', cta: 'See crops', crops: ['Carrots', 'Tomatoes'].slice(0, c.length) })
   return out
 }

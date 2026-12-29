@@ -10,7 +10,7 @@ Five people use the same order, and what one of them does shows up for the other
 | Farah, centre manager | Asks farms, solves shortages, checks quality | Laptop |
 | Arun, collection staff | Checks, weighs and photographs every load | Phone |
 | Suresh, farmer | Answers by voice or buttons, sees harvests and payments | Phone |
-| XYZ, buyer | Orders ahead, checks deliveries, signs and pays | Laptop |
+| A.Mart, buyer | Orders ahead, checks deliveries, signs and pays | Laptop |
 
 Lakshmi, a farmer without a smartphone, gets the same questions as a keypad call.
 
@@ -18,7 +18,7 @@ Lakshmi, a farmer without a smartphone, gets the same questions as a keypad call
 
 Start on the first page and follow one of the two stories:
 
-1. **A new order.** XYZ orders 485 kg. One crop is 15 kg short, so Meera brings it from another centre.
+1. **A new order.** A.Mart orders 485 kg. One crop is 15 kg short, so Meera brings it from another centre.
 2. **When supply falls short.** Two days before pickup a farm has nothing ready, and 30 kg of tomatoes are missing.
 
 The dark bar at the top belongs to the prototype. It switches person, moves the story to another day, starts problems such as a late van, and starts again.
@@ -27,10 +27,10 @@ The dark bar at the top belongs to the prototype. It switches person, moves the 
 
 Open `#/presentation`. It plays like a video, with clips recorded from this prototype.
 
-- **Full, 17 minutes:** the research, both stories, and all 38 problems. Each one shows the evidence, the solution on screen, what to measure, and what it could do for the business
-- **Short, 4 minutes, with a voice-over:** the shortage story and four of the biggest problems
+- **Full, 13 minutes:** the research, both stories, and all 24 problems. Each one shows the evidence, the solution on screen, what to measure, and what it could do for the business
+- **Short, 4 minutes:** the shortage story and four of the biggest problems
 
-Space pauses, the arrow keys change scene, M turns the sound off, and Chapters jumps to any problem. It says plainly what is only partly solved, and what was left for later. The voice is made on the computer with Kokoro, the open voice model that [VoiceMode](https://github.com/mbailey/voicemode) uses. Its words are in `recording/narration-short.json`.
+Both have a voice-over. Space pauses, the arrow keys change scene, M turns the sound off, and Chapters jumps to any problem. It says plainly what was left for later. The voice is made on the computer with Kokoro, the open voice model that [VoiceMode](https://github.com/mbailey/voicemode) uses. Its words are in `recording/words.json`.
 
 ## Run it
 

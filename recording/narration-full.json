@@ -1,0 +1,926 @@
+[
+ {
+  "id": "title-0",
+  "at": 0.4,
+  "end": 4.12,
+  "text": "AgriFlow. One order everyone can trust, from field to shop."
+ },
+ {
+  "id": "question-0",
+  "at": 5.3,
+  "end": 13.43,
+  "text": "How might we help farmers, co-op managers and buyers keep their promises to each other, when supply changes after an order is confirmed?"
+ },
+ {
+  "id": "chart-0",
+  "at": 14.5,
+  "end": 23.55,
+  "text": "In two studies, growers named four problems we work on: little market information, late payment, weighing they don't trust, and costly transport."
+ },
+ {
+  "id": "voices-0",
+  "at": 25.5,
+  "end": 34.71,
+  "text": "Today, one broken promise hurts everyone. The buyer's order gets cut. The co-op manager finds out last. And the farmer's crop is turned away."
+ },
+ {
+  "id": "insights-0",
+  "at": 35.4,
+  "end": 40.47,
+  "text": "What did we learn? Farmers want certainty and quick cash, more than a slightly better price."
+ },
+ {
+  "id": "insights-1",
+  "at": 41.4,
+  "end": 48.94,
+  "text": "The biggest failures come after an order is confirmed. And trust breaks when two people hold different versions of the same event."
+ },
+ {
+  "id": "ch2-0",
+  "at": 51.4,
+  "end": 53.48,
+  "text": "First, one order from start to end."
+ },
+ {
+  "id": "a1-0",
+  "at": 55.51,
+  "end": 60.87,
+  "text": "A.Mart is a grocery chain. It orders four hundred and eighty-five kilos of vegetables."
+ },
+ {
+  "id": "a1-1",
+  "at": 61.15,
+  "end": 63.95,
+  "text": "It picks the day and the place, nine days ahead."
+ },
+ {
+  "id": "a1-2",
+  "at": 64.23,
+  "end": 66.7,
+  "text": "For now, this is a request, not a promise."
+ },
+ {
+  "id": "a2-0",
+  "at": 67.88,
+  "end": 70.83,
+  "text": "Meera sees which centre has enough, and what is missing."
+ },
+ {
+  "id": "a2-1",
+  "at": 72.08,
+  "end": 76.01,
+  "text": "Fifteen kilos of chillies are short, so another centre brings them."
+ },
+ {
+  "id": "a2-2",
+  "at": 76.29,
+  "end": 79.56,
+  "text": "Nothing reaches the centre until she starts the collection."
+ },
+ {
+  "id": "a3-0",
+  "at": 82.4,
+  "end": 86.81,
+  "text": "Farah gets a list of suggested farms, with ten percent extra to be safe."
+ },
+ {
+  "id": "a3-1",
+  "at": 88.46,
+  "end": 92.42,
+  "text": "She asks six farms at once, and the answers come in as they reply."
+ },
+ {
+  "id": "a4-0",
+  "at": 96.72,
+  "end": 99.33,
+  "text": "George often answers late, so Farah calls."
+ },
+ {
+  "id": "a4-1",
+  "at": 102.95,
+  "end": 106.07,
+  "text": "When every farm has said yes, the order is confirmed."
+ },
+ {
+  "id": "a5-0",
+  "at": 107.76,
+  "end": 110.48,
+  "text": "On pickup day, Arun has the stops in order."
+ },
+ {
+  "id": "a5-1",
+  "at": 110.76,
+  "end": 114.76,
+  "text": "He checks what A.Mart asked for, weighs each load, and takes photos."
+ },
+ {
+  "id": "a6-0",
+  "at": 120.82,
+  "end": 124.2,
+  "text": "A.Mart knows when the van will arrive, even when it is late."
+ },
+ {
+  "id": "a6-1",
+  "at": 124.57,
+  "end": 126.28,
+  "text": "Each item is checked at the door."
+ },
+ {
+  "id": "a7-0",
+  "at": 132.61,
+  "end": 136.91,
+  "text": "The invoice is only for what was accepted. Signing it sets the payment date."
+ },
+ {
+  "id": "a8-0",
+  "at": 143.24,
+  "end": 148.02,
+  "text": "Two weeks later, the farms are paid, the buyer has paid, and the order is closed."
+ },
+ {
+  "id": "ch3-0",
+  "at": 149.74,
+  "end": 151.99,
+  "text": "Now, what happens when supply changes?"
+ },
+ {
+  "id": "b1-0",
+  "at": 153.85,
+  "end": 158.35,
+  "text": "A week before pickup, the co-op asks Suresh for forty kilos of tomatoes."
+ },
+ {
+  "id": "b1-1",
+  "at": 160.08,
+  "end": 163.54,
+  "text": "He sees the price, and the quality checks, before he harvests."
+ },
+ {
+  "id": "b2-0",
+  "at": 165.49,
+  "end": 169.44,
+  "text": "Then another farm isn't ready, and the order is thirty kilos short."
+ },
+ {
+  "id": "b2-1",
+  "at": 169.72,
+  "end": 172.2,
+  "text": "Farah calls backup farms that have tomatoes."
+ },
+ {
+  "id": "b2-2",
+  "at": 176.12,
+  "end": 179.02,
+  "text": "The gap closes, and the buyer's order doesn't change."
+ },
+ {
+  "id": "b3-0",
+  "at": 179.88,
+  "end": 182.14,
+  "text": "The two backup farms join the same trip."
+ },
+ {
+  "id": "b3-1",
+  "at": 185.11,
+  "end": 187.82,
+  "text": "Farmers get their pickup time when Farah approves it."
+ },
+ {
+  "id": "b4-0",
+  "at": 188.67,
+  "end": 194.99,
+  "text": "On pickup day, Arun checks the tomatoes at the farm. Three kilos are cracked, so they are kept apart."
+ },
+ {
+  "id": "b4-1",
+  "at": 195.27,
+  "end": 201.26,
+  "text": "He weighs the rest next to Suresh, so they both see the number, and takes a photo of the scale as proof."
+ },
+ {
+  "id": "b5-0",
+  "at": 204.76,
+  "end": 209.59,
+  "text": "Suresh gets the same weight and the same photos, and can say if anything is wrong."
+ },
+ {
+  "id": "b5-1",
+  "at": 214.45,
+  "end": 218.26,
+  "text": "Thirty-seven good kilos earn him eight hundred and fourteen rupees."
+ },
+ {
+  "id": "b6-0",
+  "at": 218.97,
+  "end": 220.89,
+  "text": "Farah sees thirty-seven kilos."
+ },
+ {
+  "id": "b6-1",
+  "at": 222.63,
+  "end": 227.48,
+  "text": "Meera, the co-op manager, sees the same thirty-seven. One event, one number."
+ },
+ {
+  "id": "b7-0",
+  "at": 228.56,
+  "end": 235.52,
+  "text": "And on Monday, the money is there, on the day Suresh was told. A farm fell short, and the promise was still kept."
+ },
+ {
+  "id": "ch4-0",
+  "at": 236.9,
+  "end": 239.61,
+  "text": "Farmers ask: will I be paid fairly, and soon?"
+ },
+ {
+  "id": "pf1-0",
+  "at": 242.2,
+  "end": 245.59,
+  "text": "In two studies, about half of growers didn't trust the weighing."
+ },
+ {
+  "id": "pf1-1",
+  "at": 245.87,
+  "end": 248.23,
+  "text": "So it happens at the farm, next to the farmer."
+ },
+ {
+  "id": "pf1-2",
+  "at": 250.14,
+  "end": 251.94,
+  "text": "A photo of the scale goes with it."
+ },
+ {
+  "id": "pf1-3",
+  "at": 253.13,
+  "end": 254.95,
+  "text": "And the farmer says if it is right."
+ },
+ {
+  "id": "pf1-4",
+  "at": 257.82,
+  "end": 261.59,
+  "text": "We would count weight questions. Fewer could keep more farmers supplying."
+ },
+ {
+  "id": "pf2-0",
+  "at": 263.17,
+  "end": 266.63,
+  "text": "Some farmers reported deductions that nobody explained."
+ },
+ {
+  "id": "pf2-1",
+  "at": 267.42,
+  "end": 271.35,
+  "text": "Here, it is good kilos times the rate. Nothing else is taken off."
+ },
+ {
+  "id": "pf2-2",
+  "at": 271.63,
+  "end": 274.37,
+  "text": "What was left out comes with a photo, and the reason."
+ },
+ {
+  "id": "pf2-3",
+  "at": 278.91,
+  "end": 282.89,
+  "text": "Fewer questions about the amount could save staff time, and build trust."
+ },
+ {
+  "id": "pf3-0",
+  "at": 284.1,
+  "end": 288.31,
+  "text": "In one study, three out of four vegetable growers lacked market information."
+ },
+ {
+  "id": "pf3-1",
+  "at": 288.39,
+  "end": 292.37,
+  "text": "So the market rate sits right next to the co-op's rate, and can be read out loud."
+ },
+ {
+  "id": "pf3-2",
+  "at": 296.72,
+  "end": 300.46,
+  "text": "If more farmers say yes the first time, supply is secured faster."
+ },
+ {
+  "id": "pf4-0",
+  "at": 301.91,
+  "end": 306.33,
+  "text": "A third of one supermarket's suppliers had too little time to harvest."
+ },
+ {
+  "id": "pf4-1",
+  "at": 306.61,
+  "end": 309.02,
+  "text": "So farmers are asked a week before pickup."
+ },
+ {
+  "id": "pf4-2",
+  "at": 309.36,
+  "end": 311.0,
+  "text": "And again, two days before."
+ },
+ {
+  "id": "pf4-3",
+  "at": 314.03,
+  "end": 316.57,
+  "text": "More notice could mean fewer shortages to fix."
+ },
+ {
+  "id": "pf5-0",
+  "at": 319.22,
+  "end": 323.49,
+  "text": "A third of another chain's suppliers thought rejections were done on purpose."
+ },
+ {
+  "id": "pf5-1",
+  "at": 323.76,
+  "end": 326.71,
+  "text": "Here, farmers see the buyer's checks before they harvest."
+ },
+ {
+  "id": "pf5-2",
+  "at": 326.91,
+  "end": 329.88,
+  "text": "After pickup, they get a photo of what failed, and why."
+ },
+ {
+  "id": "pf5-3",
+  "at": 330.05,
+  "end": 334.67,
+  "text": "That could mean fewer rejections to argue about, and better sorting before pickup."
+ },
+ {
+  "id": "pf6-0",
+  "at": 338.28,
+  "end": 341.94,
+  "text": "We found no competitor that describes any help after a rejection."
+ },
+ {
+  "id": "pf6-1",
+  "at": 342.06,
+  "end": 345.4,
+  "text": "Here, the three kilos still belong to Suresh. He chooses."
+ },
+ {
+  "id": "pf6-2",
+  "at": 345.42,
+  "end": 347.72,
+  "text": "He sees the lower price before he says yes."
+ },
+ {
+  "id": "pf6-3",
+  "at": 349.71,
+  "end": 351.37,
+  "text": "Those kilos could still earn money."
+ },
+ {
+  "id": "pf7-0",
+  "at": 354.67,
+  "end": 359.06,
+  "text": "Many farmers can use a smartphone. Far fewer use one to sell online."
+ },
+ {
+  "id": "pf7-1",
+  "at": 360.51,
+  "end": 364.18,
+  "text": "So this is one chat, in the farmer's own language, read out loud."
+ },
+ {
+  "id": "pf7-2",
+  "at": 370.4,
+  "end": 374.22,
+  "text": "Without a smartphone, the co-op calls, and Lakshmi presses a number."
+ },
+ {
+  "id": "pf7-3",
+  "at": 376.62,
+  "end": 380.65,
+  "text": "More replies without help means each farmer costs less to support."
+ },
+ {
+  "id": "pf8-0",
+  "at": 381.52,
+  "end": 384.01,
+  "text": "Growers in both studies said payment is late."
+ },
+ {
+  "id": "pf8-1",
+  "at": 384.63,
+  "end": 387.12,
+  "text": "Here, every invoice has a date for the money."
+ },
+ {
+  "id": "pf8-2",
+  "at": 389.37,
+  "end": 392.68,
+  "text": "If it will be late, the farmer hears it first, with the new date."
+ },
+ {
+  "id": "pf8-3",
+  "at": 392.96,
+  "end": 396.79,
+  "text": "Farmers who are paid on the promised day could offer their crop here first."
+ },
+ {
+  "id": "pf8-4",
+  "at": 397.07,
+  "end": 399.94,
+  "text": "It still takes about four days, so this can get better."
+ },
+ {
+  "id": "pf10-0",
+  "at": 400.67,
+  "end": 403.6,
+  "text": "Almost half of growers said transport costs too much."
+ },
+ {
+  "id": "pf10-1",
+  "at": 403.88,
+  "end": 406.01,
+  "text": "So one van collects from six farms."
+ },
+ {
+  "id": "pf10-2",
+  "at": 411.79,
+  "end": 413.19,
+  "text": "Farmers can wait at home."
+ },
+ {
+  "id": "pf10-3",
+  "at": 413.47,
+  "end": 415.8,
+  "text": "Fuller vans could cost less for each kilo."
+ },
+ {
+  "id": "ch5-0",
+  "at": 417.95,
+  "end": 420.41,
+  "text": "The co-op asks: can we keep this promise?"
+ },
+ {
+  "id": "pc1-0",
+  "at": 423.25,
+  "end": 428.37,
+  "text": "High sales can hide a cash gap. Buyers can take weeks to pay. Farmers can't wait."
+ },
+ {
+  "id": "pc1-1",
+  "at": 428.65,
+  "end": 431.18,
+  "text": "So Meera sees her profit after every cost."
+ },
+ {
+  "id": "pc1-2",
+  "at": 431.84,
+  "end": 436.55,
+  "text": "And her cash for each day. She is short on Monday, and knows five days before."
+ },
+ {
+  "id": "pc1-3",
+  "at": 436.83,
+  "end": 440.94,
+  "text": "An earlier warning could mean fewer rushed loans, and fewer late payments."
+ },
+ {
+  "id": "pc2-0",
+  "at": 441.54,
+  "end": 444.34,
+  "text": "Co-ops often can't see what their farms are growing."
+ },
+ {
+  "id": "pc2-1",
+  "at": 445.1,
+  "end": 448.21,
+  "text": "So every month, Farah asks each farm what is planted."
+ },
+ {
+  "id": "pc2-2",
+  "at": 448.66,
+  "end": 451.1,
+  "text": "When will it be ready, and how much will there be?"
+ },
+ {
+  "id": "pc2-3",
+  "at": 453.95,
+  "end": 456.05,
+  "text": "The harvest calendar stays up to date."
+ },
+ {
+  "id": "pc2-4",
+  "at": 457.77,
+  "end": 460.81,
+  "text": "And Meera plans what the co-op takes in from each centre."
+ },
+ {
+  "id": "pc2-5",
+  "at": 461.56,
+  "end": 466.5,
+  "text": "Promising only what farms can really give could mean more orders delivered in full."
+ },
+ {
+  "id": "pc3-0",
+  "at": 468.56,
+  "end": 470.97,
+  "text": "Sometimes, a farm simply falls short."
+ },
+ {
+  "id": "pc3-1",
+  "at": 472.12,
+  "end": 476.34,
+  "text": "So ten percent extra is planned in, from how each farm has done before."
+ },
+ {
+  "id": "pc3-2",
+  "at": 476.62,
+  "end": 479.61,
+  "text": "If that isn't enough, backup farms are one call away."
+ },
+ {
+  "id": "pc3-3",
+  "at": 480.68,
+  "end": 485.61,
+  "text": "In our example, that saves nine hundred and sixty rupees of sales on one order."
+ },
+ {
+  "id": "pc4-0",
+  "at": 487.23,
+  "end": 491.21,
+  "text": "Produce rejected far from the farm often ends in a distress sale."
+ },
+ {
+  "id": "pc4-1",
+  "at": 491.48,
+  "end": 494.95,
+  "text": "So photos are compared with the buyer's checks before the van leaves."
+ },
+ {
+  "id": "pc4-2",
+  "at": 495.18,
+  "end": 498.36,
+  "text": "If it is rejected anyway, Meera sets a lower price."
+ },
+ {
+  "id": "pc4-3",
+  "at": 498.52,
+  "end": 500.26,
+  "text": "And it sells as second quality."
+ },
+ {
+  "id": "pc4-4",
+  "at": 500.5,
+  "end": 504.15,
+  "text": "In our example, those kilos could bring back most of what they cost."
+ },
+ {
+  "id": "pc5-0",
+  "at": 506.91,
+  "end": 509.79,
+  "text": "Buyers complain about missing and underweight items."
+ },
+ {
+  "id": "pc5-1",
+  "at": 510.07,
+  "end": 513.05,
+  "text": "So both weights, and all the photos, sit on one page."
+ },
+ {
+  "id": "pc5-2",
+  "at": 513.33,
+  "end": 516.17,
+  "text": "The part nobody questions is still paid on time."
+ },
+ {
+  "id": "pc5-3",
+  "at": 518.99,
+  "end": 521.5,
+  "text": "Faster decisions could mean less back and forth."
+ },
+ {
+  "id": "pc6-0",
+  "at": 525.02,
+  "end": 529.09,
+  "text": "Today, the middleman usually carries the loss. So who does, in a co-op?"
+ },
+ {
+  "id": "pc6-1",
+  "at": 529.16,
+  "end": 532.59,
+  "text": "Once the co-op accepts the produce, any later loss is its own."
+ },
+ {
+  "id": "pc6-2",
+  "at": 532.73,
+  "end": 534.2,
+  "text": "The farmer doesn't pay for it."
+ },
+ {
+  "id": "pc6-3",
+  "at": 534.41,
+  "end": 536.48,
+  "text": "A loss with a clear owner can be reduced."
+ },
+ {
+  "id": "pc7-0",
+  "at": 540.45,
+  "end": 543.13,
+  "text": "Today, one order is spread across many tools."
+ },
+ {
+  "id": "pc7-1",
+  "at": 543.41,
+  "end": 547.46,
+  "text": "Here, the plan, farms, money and messages are on one page."
+ },
+ {
+  "id": "pc7-2",
+  "at": 550.17,
+  "end": 552.3,
+  "text": "Old orders come in from an Excel sheet."
+ },
+ {
+  "id": "pc7-3",
+  "at": 553.07,
+  "end": 554.92,
+  "text": "If something isn't clear, it asks."
+ },
+ {
+  "id": "pc7-4",
+  "at": 557.32,
+  "end": 559.71,
+  "text": "And invoices and payments go out to Tally."
+ },
+ {
+  "id": "pc7-5",
+  "at": 564.84,
+  "end": 568.28,
+  "text": "Fewer places to look could mean more orders with the same team."
+ },
+ {
+  "id": "pc9-0",
+  "at": 569.8,
+  "end": 572.84,
+  "text": "Paying farmers before buyers pay takes a lot of cash."
+ },
+ {
+  "id": "pc9-1",
+  "at": 574.73,
+  "end": 578.28,
+  "text": "Meera sees a gap on Monday, before the buyer pays on Wednesday."
+ },
+ {
+  "id": "pc9-2",
+  "at": 578.49,
+  "end": 582.7,
+  "text": "She borrows only what is missing, for about eighty-six rupees in interest."
+ },
+ {
+  "id": "pc9-3",
+  "at": 584.55,
+  "end": 587.05,
+  "text": "Monday is covered, and the farmers are paid."
+ },
+ {
+  "id": "pc9-4",
+  "at": 587.25,
+  "end": 590.38,
+  "text": "Knowing the date could mean smaller loans, and less interest."
+ },
+ {
+  "id": "pc11-0",
+  "at": 592.54,
+  "end": 595.4,
+  "text": "A van runs late, and a farmer is left waiting."
+ },
+ {
+  "id": "pc11-1",
+  "at": 596.33,
+  "end": 598.48,
+  "text": "Here, Arun reports the delay once."
+ },
+ {
+  "id": "pc11-2",
+  "at": 604.18,
+  "end": 606.17,
+  "text": "Suresh gets the new time right away."
+ },
+ {
+  "id": "pc11-3",
+  "at": 606.45,
+  "end": 609.52,
+  "text": "Telling everyone early could mean fewer wasted trips."
+ },
+ {
+  "id": "ch6-0",
+  "at": 611.1,
+  "end": 613.35,
+  "text": "Buyers ask: will it arrive as ordered?"
+ },
+ {
+  "id": "pb1-0",
+  "at": 616.4,
+  "end": 619.9,
+  "text": "One review said half the items were cancelled twelve hours later."
+ },
+ {
+  "id": "pb1-1",
+  "at": 620.65,
+  "end": 624.4,
+  "text": "Here, an order stays a request until every farm says yes."
+ },
+ {
+  "id": "pb1-2",
+  "at": 625.91,
+  "end": 627.49,
+  "text": "Only then is it confirmed."
+ },
+ {
+  "id": "pb1-3",
+  "at": 627.77,
+  "end": 630.84,
+  "text": "Fewer cut orders could mean buyers stay, and order more."
+ },
+ {
+  "id": "pb2-0",
+  "at": 632.72,
+  "end": 635.61,
+  "text": "Buyers also complain that bad news comes too late."
+ },
+ {
+  "id": "pb2-1",
+  "at": 636.06,
+  "end": 638.63,
+  "text": "So the co-op asks early, with a plan ready."
+ },
+ {
+  "id": "pb2-2",
+  "at": 639.79,
+  "end": 642.04,
+  "text": "The buyer can agree, or pick another way."
+ },
+ {
+  "id": "pb2-3",
+  "at": 642.93,
+  "end": 646.84,
+  "text": "More days of warning could keep part of the sale, instead of losing it all."
+ },
+ {
+  "id": "pb3-0",
+  "at": 648.95,
+  "end": 652.02,
+  "text": "In many low reviews, the stock on screen wasn't real."
+ },
+ {
+  "id": "pb3-1",
+  "at": 652.3,
+  "end": 656.23,
+  "text": "Here, amounts come from real harvests, less what is already promised."
+ },
+ {
+  "id": "pb3-2",
+  "at": 659.57,
+  "end": 662.29,
+  "text": "Ask for more, and it says what the farms will have."
+ },
+ {
+  "id": "pb3-3",
+  "at": 662.57,
+  "end": 665.23,
+  "text": "That could mean fewer cancellations and refunds."
+ },
+ {
+  "id": "pb4-0",
+  "at": 666.44,
+  "end": 670.6,
+  "text": "One big grocer rejects five to fifteen percent of what farmers bring."
+ },
+ {
+  "id": "pb4-1",
+  "at": 670.76,
+  "end": 672.49,
+  "text": "So the buyer writes the checks once."
+ },
+ {
+  "id": "pb4-2",
+  "at": 676.05,
+  "end": 678.76,
+  "text": "And the same list is used at the farm, and at the door."
+ },
+ {
+  "id": "pb4-3",
+  "at": 678.94,
+  "end": 682.64,
+  "text": "More kilos accepted the first time means more billed for each trip."
+ },
+ {
+  "id": "pb6-0",
+  "at": 682.96,
+  "end": 685.36,
+  "text": "Weak support is another common complaint."
+ },
+ {
+  "id": "pb6-1",
+  "at": 685.77,
+  "end": 691.21,
+  "text": "Here, everyone on the order shares one conversation. A farm falls short, and they all know."
+ },
+ {
+  "id": "pb6-2",
+  "at": 691.37,
+  "end": 693.88,
+  "text": "Two calls later, the order is complete again."
+ },
+ {
+  "id": "pb6-3",
+  "at": 694.14,
+  "end": 696.87,
+  "text": "Arun keeps the cracked tomatoes out, and says so."
+ },
+ {
+  "id": "pb6-4",
+  "at": 697.07,
+  "end": 698.58,
+  "text": "The buyer never had to ask."
+ },
+ {
+  "id": "pb6-5",
+  "at": 699.99,
+  "end": 702.37,
+  "text": "And Meera and Farah read the same messages."
+ },
+ {
+  "id": "pb6-6",
+  "at": 702.89,
+  "end": 705.57,
+  "text": "Constant support could mean fewer lost accounts."
+ },
+ {
+  "id": "pb9-0",
+  "at": 707.79,
+  "end": 711.07,
+  "text": "Some vendors give restaurants up to sixty days to pay."
+ },
+ {
+  "id": "pb9-1",
+  "at": 711.35,
+  "end": 714.97,
+  "text": "So A.Mart chooses when to pay: fourteen days, or thirty."
+ },
+ {
+  "id": "pb9-2",
+  "at": 717.37,
+  "end": 720.7,
+  "text": "Once the contract is signed, the co-op can borrow against it."
+ },
+ {
+  "id": "pb9-3",
+  "at": 725.77,
+  "end": 727.27,
+  "text": "So the farmers are paid now."
+ },
+ {
+  "id": "pb9-4",
+  "at": 727.62,
+  "end": 730.9,
+  "text": "That could win larger buyers, without making farmers wait."
+ },
+ {
+  "id": "ch7-0",
+  "at": 733.94,
+  "end": 735.15,
+  "text": "So, where does it stand?"
+ },
+ {
+  "id": "grid-0",
+  "at": 738.14,
+  "end": 745.81,
+  "text": "In all, twenty-four problems are handled on screen, and two are left for later. Nothing has been tested with real users yet."
+ },
+ {
+  "id": "later-0",
+  "at": 749.04,
+  "end": 755.35,
+  "text": "Two things are left for later, on purpose: repeating a usual order, and small restaurants and grocers."
+ },
+ {
+  "id": "measure-0",
+  "at": 758.14,
+  "end": 768.22,
+  "text": "One number matters most: orders delivered as last agreed with the buyer. Around it, we would watch farmer replies, days to payment, and rejected produce."
+ },
+ {
+  "id": "business-0",
+  "at": 771.14,
+  "end": 782.37,
+  "text": "For the business, that could mean fewer lost sales, less money lost on rejected produce, smaller loans, and more orders with the same team. These are examples, not a forecast."
+ },
+ {
+  "id": "end-0",
+  "at": 784.64,
+  "end": 789.22,
+  "text": "Every screen you saw works. Open the prototype, and follow an order yourself."
+ }
+]

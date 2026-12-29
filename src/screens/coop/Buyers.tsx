@@ -4,21 +4,21 @@ import { toast } from 'sonner'
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { BUYERS, type BuyerId } from '@/data/story'
+import { BUYERS, TERMS, type BuyerId } from '@/data/story'
 import { day, inr, kg, low, sum } from '@/lib/format'
 import { swap } from '@/lib/motion'
-import { setCash, useApp } from '@/store/store'
+import { setCash, setCredit, useApp } from '@/store/store'
 import { itemsText, orderKg, statusOf } from '@/store/derive'
 import { Money, Page, PageHead, Pair, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
 import { Details } from '@/components/agri/panels'
 import { duesOf, owed } from './moneyData'
 import { cn } from '@/lib/utils'
 
-const ORDER: BuyerId[] = ['city', 'fresh', 'hill', 'valley', 'green', 'xyz']
+const ORDER: BuyerId[] = ['amart', 'fresh', 'hill', 'valley']
 export default function Buyers() {
   const d = useApp(), [open, set] = useState<BuyerId | ''>(''), late = sum(ORDER.flatMap((b) => duesOf(d, b).filter((x) => x.late).map((x) => x.amount)))
   const orders = (b: BuyerId) => Object.values(d.orders).filter((o) => o.buyer === b && !o.received)
-  const cur = open || 'city', B = BUYERS[cur], D = duesOf(d, cur)
+  const cur = open || 'amart', B = BUYERS[cur], D = duesOf(d, cur)
   return (
     <Page>
       <PageHead title="Buyers" sub={<>Still to pay <Money n={owed(d)} className="font-semibold text-foreground" />{late > 0 && <>, of which <b className="font-semibold text-bad">{inr(late)}</b> is late</>}</>}><TextLink to="/co-op/money" className="text-sm">See money</TextLink></PageHead>
@@ -34,10 +34,13 @@ export default function Buyers() {
           <span className="max-md:hidden">{on.length ? <><span className="block">{on.length === 1 ? itemsText(on[0]) : `${on.length} orders`}</span><span className="block text-sm text-muted-foreground">{kg(sum(on.map(orderKg)))}</span></> : <span className="text-muted-foreground">Nothing now</span>}</span>
         </button></li>
       })}</ul>
-      <Details open={!!open} onClose={() => set('')} title={B.name} sub={B.since === 'First order' ? 'First order' : B.since.includes('orders') ? B.since : `Buys every week, for ${B.since}`}>
+      <Details open={!!open} onClose={() => set('')} title={B.name} sub={`Buys every week, for ${B.since}`}>
         <Pair k="How much" v={B.size} /><Pair k="Paid on time" v={B.paysOnTime} /><Pair k="Rejected some produce" v={B.rejected} />
         <h3 className="mt-6 mb-1 font-semibold">Still to pay</h3>
-        {D.length ? <ul className="divide-y">{D.sort((a, b) => a.day - b.day).map((x, i) => <li key={i} className="flex items-baseline justify-between py-2.5"><span className={cn(x.late && 'font-medium text-bad')}>{x.late ? `Late, was due ${day(x.day)}` : `By ${day(x.day)}`}</span><span className="font-semibold">{inr(x.amount)}</span></li>)}</ul> : <p className="text-muted-foreground">Nothing now. They pay 14 days after a delivery.</p>}
+        {D.length ? <ul className="divide-y">{D.sort((a, b) => a.day - b.day).map((x, i) => <li key={i} className="flex items-baseline justify-between py-2.5"><span className={cn(x.late && 'font-medium text-bad')}>{x.late ? `Late, was due ${day(x.day)}` : `By ${day(x.day)}`}</span><span className="font-semibold">{inr(x.amount)}</span></li>)}</ul> : <p className="text-muted-foreground">Nothing now.</p>}
+        <h3 className="mt-6 mb-2 font-semibold">Can pay up to</h3>
+        <div role="radiogroup" aria-label={`Longest time ${B.name} can take to pay`} className="grid grid-cols-3 gap-2">{TERMS.map((t) => <button key={t} type="button" role="radio" aria-checked={d.credit[cur] === t} onClick={() => { setCredit(cur, t); toast.success(`${B.name} can now take ${t} days to pay`) }} className={cn('press focus-ring min-h-11 rounded-xl border border-input px-2 font-medium', d.credit[cur] === t && 'border-primary bg-leaf-soft font-semibold text-accent-foreground')}>{t} days</button>)}</div>
+        <p className="mt-2 text-sm text-muted-foreground">You can borrow against each contract {B.name} signs, up to 80% of it.</p>
         <h3 className="mt-6 mb-1 font-semibold">On order now</h3>
         {orders(cur).length ? <ul className="divide-y">{orders(cur).map((o) => { const s = statusOf(d, o.id); return <li key={o.id} className="flex items-center justify-between gap-3 py-3"><span><TextLink to={`/co-op/orders/${o.id}`}>Order {o.id}</TextLink><span className="block text-sm text-muted-foreground">{itemsText(o)}, {kg(orderKg(o))}, for {day(o.deliver)}</span></span><StatusBadge tone={s.tone}>{s.label}</StatusBadge></li> })}</ul> : <p className="text-muted-foreground">Nothing now.</p>}
       </Details>

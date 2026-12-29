@@ -3,7 +3,7 @@ import { Check, EyeOff, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { CENTRES, CENTRE_IDS } from '@/data/story'
+import { BUYERS, CENTRES, CENTRE_IDS } from '@/data/story'
 import { invite, useApp } from '@/store/store'
 import { Choice, Face, Page, PageHead, Section, Segments } from '@/components/agri/bits'
 import { Details } from '@/components/agri/panels'
@@ -21,7 +21,7 @@ export function RoleSees({ role }: { role: string }) {
 const T = { all: 'Everyone', 'Centre manager': 'Centre managers', 'Collection staff': 'Collection staff', Buyer: 'Buyers' } as const
 export default function People() {
   const d = useApp(), [t, setT] = useState<keyof typeof T>('all'), [who, setWho] = useState<{ name: string; role: string; where: string; invited?: boolean } | null>(null), [add, setAdd] = useState(false)
-  const all = [{ name: 'Meera', role: 'Co-op manager', where: 'All centres', me: true }, ...d.people.map((p) => ({ ...p, me: false })), { name: 'Green Lane Foods', role: 'Buyer', where: '', me: false }, { name: 'XYZ', role: 'Buyer', where: '', me: false }] as { name: string; role: string; where: string; invited?: boolean; me: boolean }[], list = all.filter((p) => t === 'all' || p.role === t)
+  const all = [{ name: 'Meera', role: 'Co-op manager', where: 'All centres', me: true }, ...d.people.map((p) => ({ ...p, me: false })), { name: BUYERS.amart.name, role: 'Buyer', where: '', me: false }, { name: BUYERS.fresh.name, role: 'Buyer', where: '', me: false }] as { name: string; role: string; where: string; invited?: boolean; me: boolean }[], list = all.filter((p) => t === 'all' || p.role === t)
   return (
     <Page className="max-w-[860px]">
       <PageHead title="People"><Button onClick={() => setAdd(true)}><Plus />Invite someone</Button></PageHead>

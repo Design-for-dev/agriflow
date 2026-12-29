@@ -13,7 +13,7 @@ export function coopNeeds(d: Data): Need[] {
     const crops = o.lines.map((l) => l.crop)
     if (o.rejects.some((r) => !r.decision)) { const r = o.rejects.find((x) => !x.decision)!; if (r.staff || d.day > r.day) out.push({ id: o.id, title: `${B} rejected ${kg(r.kg)} of ${low(r.crop)}`, text: r.suggest ? `Farah suggests ${r.suggest === 'lower' ? 'listing it at a lower price' : 'recording a loss'}.` : 'List it at a lower price, or record the loss.', when: 'Today', to, cta: 'Decide', crops: [r.crop], hot: true }); continue }
     if (o.plan.ans && !isBegun(o)) { out.push({ id: o.id, title: planOf(d, o.id).agreed ? `${B} agreed. Start the collection` : `${B} answered your question`, text: `Order ${o.id}, for ${day(o.deliver)}.`, when: 'Now', to, cta: 'Open order', crops, hot: true, big: true }); continue }
-    if (o.kind === 'choose') { out.push({ id: o.id, title: `${B} has placed an order`, text: `${and(o.lines.map((l) => `${low(l.crop)} ${kg(l.kg)}`)).replace(/^./, (x) => x.toUpperCase())}. Delivery on ${day(o.deliver)}. ${o.buyer === 'xyz' && o.id === '1054' ? 'New buyer, large first order.' : ''}`, when: `Today, ${clock(o.placedAt)}`, to, cta: 'Open order', crops, big: true }); continue }
+    if (o.kind === 'choose') { out.push({ id: o.id, title: `${B} has placed an order`, text: `${and(o.lines.map((l) => `${low(l.crop)} ${kg(l.kg)}`)).replace(/^./, (x) => x.toUpperCase())}. Delivery on ${day(o.deliver)}.`, when: `Today, ${clock(o.placedAt)}`, to, cta: 'Open order', crops, big: true }); continue }
     if (o.id === '1042') { const n = sum(shorts(d, o).map((x) => x.kg)); out.push({ id: o.id, title: `Tomatoes for ${B} are ${kg(n)} short`, text: `Order ${o.id}, for ${day(o.deliver)}. Mhasrul is calling its backup farms.`, when: 'Today', to, cta: 'See order', crops, hot: true }); continue }
     if (o.id === '1055' || o.id === '1056') continue
     out.push({ id: o.id, title: `${low(o.lines[0].crop).replace(/^./, (x) => x.toUpperCase())} for ${B} are short`, text: `Order ${o.id}, for ${day(o.deliver)}.`, when: 'Today', to, cta: 'See order', crops, hot: true })
@@ -26,7 +26,7 @@ export function coopNeeds(d: Data): Need[] {
   const s = supplyShort(d)
   if (s.length) out.push({ id: 'supply', title: `${and(s.map((o) => low(o.lines[0].crop))).replace(/^./, (x) => x.toUpperCase())} ${s.length > 1 ? 'are' : 'are'} short next week`, text: `${and(s.map((o) => `${kg(o.id === '1055' ? 60 : orderKg(o))} for ${buyerOf(o)}`))}.`, when: 'By Fri 15 Jan', to: '/co-op/supply', cta: 'Compare options', crops: s.map((o) => o.lines[0].crop) })
   const L = ledger(d).low.filter((x) => x.day >= d.day)
-  if (L[0]) out.push({ id: 'cash', title: `Cash will run short on ${day(L[0].day).replace(/ Jan| Feb/, (m) => m)}`, text: `${inr(-L[0].left)} short${d.cash.cityLate ? ', because CityFresh pays late' : ', before CityFresh pays on Wednesday'}.`, when: day(L[0].day), to: '/co-op/money', cta: 'See money', crops: [] })
+  if (L[0]) out.push({ id: 'cash', title: `Cash will run short on ${day(L[0].day).replace(/ Jan| Feb/, (m) => m)}`, text: `${inr(-L[0].left)} short${d.cash.amartLate ? ', because A.Mart pays late' : ', before A.Mart pays on Wednesday'}.`, when: day(L[0].day), to: '/co-op/money', cta: 'See money', crops: [] })
   return out
 }
 export const supplyShort = (d: Data) => ['1055', '1056'].map((i) => d.orders[i]).filter((o) => o && !isBegun(o) && !o.plan.sent && !o.received)

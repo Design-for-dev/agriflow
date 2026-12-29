@@ -93,6 +93,6 @@ const PROBLEMS: { t: string; s: string; role?: Role; path?: string; say?: string
   { t: 'The van is late', s: 'Farah moves the pickup times', role: 'centre', path: '/centre/trips', off: (d) => !tripDay(d), run: (d) => setTrouble(tripDay(d), { kind: 'late', min: 30 }) },
   { t: 'The farmer isn’t there', s: 'Arun finds nobody at the farm', role: 'centre', path: '/centre/trips', off: (d) => d.day > 14 || !!tomatoLoad(d), run: () => setTrouble(14, { kind: 'away' }) },
   { t: 'The van breaks down', s: 'Another van has to finish the trip', role: 'centre', path: '/centre/trips', off: (d) => !tripDay(d), run: (d) => setTrouble(tripDay(d), { kind: 'van' }) },
-  { t: 'A buyer pays late', s: 'CityFresh pays seven days late', role: 'coop', path: '/co-op/money', off: (d) => d.day > 15, run: () => setCash((c) => { c.cityLate = !c.cityLate }) },
+  { t: 'A buyer pays late', s: 'A.Mart pays seven days late', role: 'coop', path: '/co-op/money', off: (d) => d.day > 15, run: () => setCash((c) => { c.amartLate = !c.amartLate }) },
   { t: 'The farmer’s money is late', s: 'Suresh hears why, and the new day', role: 'farmer', path: '/farmer', off: (d) => d.day >= 18, say: 'On Mon 18 Jan, Suresh will hear that the money is late', run: () => setCash((c) => { c.lateFarm = true }) },
 ]

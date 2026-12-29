@@ -1,6 +1,7 @@
 import { CalendarRange, Camera, ClipboardList, Home as HomeIcon, MessageCircle, PackageOpen, Scale, Truck, Undo2 } from 'lucide-react'
 import { RoleShell } from '@/components/agri/shell'
 import { useApp } from '@/store/store'
+import { toAsk } from '@/store/farms'
 import { cropChecks, newRequests, openChats, openDisputes, openRejects, toCheck, tripsToApprove } from './needs'
 
 export default function CentreShell() {
@@ -9,7 +10,7 @@ export default function CentreShell() {
     { to: '/centre', end: true, label: 'Overview', icon: HomeIcon },
     { to: '/centre/requests', label: 'Order requests', icon: ClipboardList, n: newRequests(d).length },
     { to: '/centre/chat', label: 'Farmer chat', icon: MessageCircle, n: openChats(d).length },
-    { to: '/centre/calendar', label: 'Harvest calendar', icon: CalendarRange, n: cropChecks(d).length },
+    { to: '/centre/calendar', label: 'Harvest calendar', icon: CalendarRange, n: toAsk(d).length || cropChecks(d).length },
     { to: '/centre/stock', label: 'Farm stock', icon: PackageOpen },
     { to: '/centre/trips', label: 'Trips', icon: Truck, n: tripsToApprove(d).length },
     { to: '/centre/quality', label: 'Quality checks', icon: Camera, n: toCheck(d).length },

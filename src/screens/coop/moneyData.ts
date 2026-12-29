@@ -9,7 +9,6 @@ export interface Due { amount: number; day: number; late?: boolean; note?: strin
 export function duesOf(d: Data, b: BuyerId): Due[] {
   const out: Due[] = [], rows = ledger(d).days.flatMap((x) => x.rows)
   const bill = (amount: number, day: number, id: string) => { const pays = rows.find((r) => r.id === id)?.day ?? 99; if (d.day < pays) out.push({ amount, day, late: day < d.day }) }
-  if (b === 'city') bill(210000, 20, 'city20')
   if (b === 'fresh') { bill(40000, 8, 'fresh-late'); bill(60000, 22, 'fresh22') }
   if (b === 'hill') bill(17600, 15, 'small15')
   if (b === 'valley') bill(2400, 15, 'small15')

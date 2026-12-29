@@ -3,10 +3,11 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { CENTRES, CENTRE_IDS, CENTRE_SHORT, CROPS, CROP_LIST, type BuyerId, type Crop } from '@/data/story'
 import { BUYERS } from '@/data/story'
+import { SURVEY } from '@/data/farms'
 import { and, cap, kg, low, plural, sum } from '@/lib/format'
 import { useApp } from '@/store/store'
 import type { Data } from '@/store/types'
-import { checkOf } from '@/store/farms'
+import { checkOf, farmNames, toAsk } from '@/store/farms'
 import { CropImage, Face, Page, PageHead, Pair, Section, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
 import { Details } from '@/components/agri/panels'
 import { hasAt, judge, planWeek, wants, weekText } from './supplyData'
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils'
 
 /** What regular buyers take in a usual week. Example figures. */
 const USUAL: Partial<Record<Crop, [BuyerId, number][]>> = {
-  Onions: [['city', 250], ['fresh', 100]], Tomatoes: [['city', 300], ['fresh', 120]], Potatoes: [['fresh', 200], ['hill', 150], ['city', 100]], Cauliflower: [['fresh', 80]], Carrots: [['fresh', 60]], Cabbage: [['city', 90], ['hill', 35]], Okra: [['valley', 25]], Beans: [['valley', 20]], 'Green chillies': [['valley', 13]],
+  Onions: [['amart', 250], ['fresh', 100]], Tomatoes: [['amart', 300], ['fresh', 120]], Potatoes: [['fresh', 200], ['hill', 150], ['amart', 100]], Cauliflower: [['fresh', 80]], Carrots: [['fresh', 60]], Cabbage: [['amart', 90], ['hill', 35]], Okra: [['valley', 25]], Beans: [['valley', 20]], 'Green chillies': [['valley', 13]],
 }
 /** Next week uses real orders and what farms promised. Later weeks are a guess: less what usually falls short, against a usual week. */
 function look(d: Data, crop: Crop, w: number, real: boolean) {
@@ -46,7 +47,7 @@ export default function Harvests() {
           ...(carrots ? [{ who: 'Farah', t: `Mhasrul’s carrots checked: ${carrots.kg ? `${kg(carrots.kg)}${carrots.move > 0 ? ', a week late' : carrots.move < 0 ? ', a week early' : ', on time'}` : 'lost'}`, s: 'Today', to: '' }] : []),
           { who: 'Priya', t: 'Sinnar lost 110 kg of potatoes to rain', s: 'Wed 13 Jan', to: '1055' }, { who: 'Dev', t: 'Ozar’s beans are a week late, now 25 to 31 Jan', s: 'Tue 12 Jan', to: '1056' }, { who: 'Farah', t: 'Mhasrul’s cauliflower is on time from 28 Jan', s: 'Tue 5 Jan', to: '' },
         ].map((x) => <li key={x.t} className="flex items-center gap-3.5 py-3.5"><Face name={x.who} /><span className="min-w-0 flex-1"><span className="block font-medium">{x.t}</span><span className="block text-sm text-muted-foreground">{x.who}, {x.s}</span></span>{x.to && <TextLink to={`/co-op/orders/${x.to}`} className="shrink-0 text-sm">Order {x.to}</TextLink>}</li>)}</ul></Section>
-        <Section title="Crop checks"><ul className="divide-y">{([['Mhasrul', 38, Math.max(0, 2 - Object.keys(d.crops).length), 'today'], ['Ozar', 21, 0, 'yesterday'], ['Sinnar', 27, 1, 'today'], ['Girnare', 18, 0, 'on Mon 11 Jan'], ['Niphad', 32, 0, 'yesterday']] as const).map(([c, n, due, at]) => <li key={c} className="flex items-center justify-between gap-3 py-3.5"><span><span className="block font-medium">{c}</span><span className="block text-sm text-muted-foreground">{n} farms, updated {at}</span></span><span className={cn('text-sm font-medium', due ? 'text-warn' : 'text-muted-foreground')}>{due ? `${plural(due, 'check')} due` : 'Up to date'}</span></li>)}</ul></Section>
+        <Section title={`${SURVEY.month} farm survey`} sub="Each centre asks every farm once a month"><ul className="divide-y">{([['Mhasrul', farmNames(d).length, farmNames(d).length - toAsk(d).length], ['Ozar', 9, 9], ['Sinnar', 11, d.day > SURVEY.by ? 11 : 9], ['Girnare', 8, 8], ['Niphad', 12, 12]] as const).map(([c, n, got]) => <li key={c} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-4 py-3.5"><span className="font-medium">{c}</span><span aria-hidden className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full origin-left rounded-full bg-chart-2 transition-transform duration-(--dur-slow) ease-out" style={{ transform: `scaleX(${got / n})` }} /></span><span className={cn('text-sm font-medium', got < n ? 'text-warn' : 'text-muted-foreground')}>{got < n ? `${got} of ${n} farms` : `All ${n} farms`}</span></li>)}</ul></Section>
       </div>
       <Details open={!!cur} onClose={() => set(null)} title={cur ? `${cur.crop}, ${weekText(cur.w)}` : ''} sub={cur && (cur.real ? 'Orders placed so far' : 'A guess, from planting dates and a usual week')} footer={cur && cur.tone !== 'done' && <Button className="w-full" asChild>{cur.real && cur.want > 0 ? <Link to="/co-op/supply">Plan supply</Link> : <Link to="/co-op/buyers">See buyers</Link>}</Button>}>
         {cur && <><StatusBadge tone={cur.tone}>{cur.label}</StatusBadge><SupplyBar have={cur.have} want={cur.want} tone={cur.tone} className="mt-4" />

@@ -3,8 +3,10 @@
  * Totals are always worked out from these numbers, never typed twice.
  */
 
-/** Change the grocery chain's name here and it changes everywhere. */
-export const BUYER_NAME = 'XYZ'
+/** The buyer in every story. Change the name here and it changes everywhere. */
+export const BUYER_NAME = 'A.Mart'
+/** How many days after a delivery a buyer can pay. The co-op sets the longest one for each buyer. */
+export const TERMS = [14, 30, 45]
 
 export type Role = 'coop' | 'centre' | 'staff' | 'farmer' | 'buyer'
 export type CentreId = 'n' | 'g' | 'e' | 's' | 'p'
@@ -66,7 +68,7 @@ export const SUPPLY: Record<CentreId, Partial<Record<Crop, number[]>>> = {
   p: { Onions: [600, 650, 700, 600, 500], Tomatoes: [200, 220, 180, 0, 0], Cauliflower: [90, 100, 140, 80, 0] },
 }
 
-export type BuyerId = 'xyz' | 'green' | 'fresh' | 'hill' | 'valley' | 'city'
+export type BuyerId = 'amart' | 'fresh' | 'hill' | 'valley'
 export interface Buyer {
   name: string; x: number; y: number
   dist: Record<CentreId, { km: number; min: string }>
@@ -77,12 +79,10 @@ const near = (n: [number, string], g: [number, string], e: [number, string], s: 
   Object.fromEntries((['n', 'g', 'e', 's', 'p'] as const).map((k, i) => [k, { km: [n, g, e, s, p][i][0], min: [n, g, e, s, p][i][1] }])) as Buyer['dist']
 
 export const BUYERS: Record<BuyerId, Buyer> = {
-  xyz: { name: BUYER_NAME, x: 330, y: 150, dist: near([8, '25 minutes'], [17, '40 minutes'], [20, '45 minutes'], [31, '1 hour 10 minutes'], [37, '1 hour 25 minutes']), type: 'New', size: '485 kg in this order', paysOnTime: 'No record yet', rejected: 'No record yet', owes: 0, late: 0, since: 'First order' },
-  city: { name: 'CityFresh Stores', x: 365, y: 34, dist: near([8, '25 minutes'], [20, '45 minutes'], [20, '45 minutes'], [37, '1 hour 25 minutes'], [39, '1 hour 30 minutes']), type: 'Regular', size: '3,200 kg a month', paysOnTime: '17 of 18 orders', rejected: '2 of 78 orders', owes: 215760, late: 0, since: '18 months' },
+  amart: { name: BUYER_NAME, x: 330, y: 150, dist: near([8, '25 minutes'], [17, '40 minutes'], [20, '45 minutes'], [31, '1 hour 10 minutes'], [37, '1 hour 25 minutes']), type: 'Regular', size: '7,500 kg a month', paysOnTime: '17 of 18 bills', rejected: '2 of 78 orders', owes: 0, late: 0, since: '18 months' },
   fresh: { name: 'FreshMart Grocers', x: 672, y: 150, dist: near([35, '1 hour 20 minutes'], [45, '1 hour 40 minutes'], [11, '30 minutes'], [19, '45 minutes'], [9, '25 minutes']), type: 'Regular', size: '2,400 kg a month', paysOnTime: '15 of 24 orders', rejected: '6 of 104 orders', owes: 103360, late: 40000, since: '2 years' },
   hill: { name: 'Hilltop Stores', x: 500, y: 345, dist: near([29, '1 hour 5 minutes'], [34, '1 hour 15 minutes'], [22, '50 minutes'], [11, '30 minutes'], [27, '1 hour']), type: 'Regular', size: '800 kg a month', paysOnTime: '8 of 8 orders', rejected: '1 of 34 orders', owes: 17600, late: 0, since: '8 months' },
   valley: { name: 'Valley Grocers', x: 760, y: 330, dist: near([47, '1 hour 45 minutes'], [54, '2 hours'], [26, '1 hour'], [11, '30 minutes'], [12, '30 minutes']), type: 'Regular', size: '250 kg a month', paysOnTime: '14 of 14 orders', rejected: 'None', owes: 2400, late: 0, since: '1 year' },
-  green: { name: 'Green Lane Foods', x: 420, y: 150, dist: near([11, '30 minutes'], [22, '50 minutes'], [15, '35 minutes'], [30, '1 hour 10 minutes'], [33, '1 hour 15 minutes']), type: 'Now and then', size: '100 kg in this order', paysOnTime: '5 of 5 orders', rejected: 'None', owes: 0, late: 0, since: '5 orders' },
 }
 export const transport = (b: BuyerId, c: CentreId) => 60 + 10 * BUYERS[b].dist[c].km
 
@@ -136,7 +136,7 @@ export const CASH: CashRow[] = [
   { id: 'small15', day: 15, what: 'Hilltop Stores and Valley Grocers pay', in: 20000 },
   { id: 'farm15', day: 15, what: 'Pay farmers', out: 90000 },
   { id: 'farm18', day: 18, what: 'Pay farmers', out: 110000 },
-  { id: 'city20', day: 20, what: 'CityFresh Stores pays', who: 'city', in: 210000 },
+  { id: 'amart20', day: 20, what: `${BUYER_NAME} pays`, who: 'amart', in: 210000 },
   { id: 'farm20', day: 20, what: 'Pay farmers', out: 40000 },
   { id: 'fresh22', day: 22, what: 'FreshMart Grocers pays', who: 'fresh', in: 60000 },
   { id: 'farm22', day: 22, what: 'Pay farmers', out: 30000 },
