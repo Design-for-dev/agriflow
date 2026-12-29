@@ -152,8 +152,8 @@ function Split({ s, tall, beat, cap, captions, video, left, head, foot }: SceneP
       <div className="flex h-[374px] flex-col justify-center px-12">{left}</div>
       <div className={cn('flex h-[636px] shrink-0 items-center justify-center bg-stage px-8', phone ? 'gap-10' : 'flex-col gap-5')}>
         {!phone && head && <At on={beat >= 1}><p className="px-4 text-center text-[30px] leading-[1.3] font-semibold text-balance">{keep(head)}</p></At>}
-        <Screen clip={s.clip!} video={video} style={phone ? { width: 272, height: 558 } : { width: 640, height: 400 }} className={phone ? 'rounded-[34px] ring-8' : ''} />
-        {phone ? <div className="w-[370px]">{head && <At on={beat >= 1}><p className="mb-6 text-[33px] leading-snug font-semibold text-balance">{keep(head)}</p></At>}{captions && <Caption text={cap} className="min-h-[190px] text-[29px] leading-snug" />}</div> : captions && <Caption text={cap} className="min-h-[76px] text-center text-[28px] leading-snug" />}
+        <Screen clip={s.clip!} video={video} style={phone ? { width: 300, height: 542 } : { width: 640, height: 400 }} className={phone ? 'rounded-[34px] ring-8' : ''} />
+        {phone ? <div className="w-[350px]">{head && <At on={beat >= 1}><p className="mb-6 text-[33px] leading-snug font-semibold text-balance">{keep(head)}</p></At>}{captions && <Caption text={cap} className="min-h-[190px] text-[29px] leading-snug" />}</div> : captions && <Caption text={cap} className="min-h-[76px] text-center text-[28px] leading-snug" />}
       </div>
       <div className="flex flex-1 flex-col justify-center px-12">{foot}</div>
     </div>
@@ -163,7 +163,7 @@ function Split({ s, tall, beat, cap, captions, video, left, head, foot }: SceneP
       <div className={cn('flex flex-col justify-between py-20 pr-12', big ? 'pl-16' : 'pl-20')}><div>{left}</div>{foot}</div>
       <div className={cn('flex items-center justify-center bg-stage', phone ? 'gap-24' : 'flex-col gap-8')}>
         {!phone && head && <At on={beat >= 1}><p className="max-w-[1100px] text-center text-[38px] leading-[1.2] font-semibold text-balance">{keep(head)}</p></At>}
-        <Screen clip={s.clip!} video={video} style={phone ? { width: 449, height: 920 } : big ? { width: 1328, height: 830 } : { width: 1152, height: 720 }} />
+        <Screen clip={s.clip!} video={video} style={phone ? { width: 510, height: 920 } : big ? { width: 1328, height: 830 } : { width: 1152, height: 720 }} />
         {phone ? <div className={big ? 'w-[600px]' : 'w-[520px]'}>{head && <At on={beat >= 1}><p className="mb-10 text-[46px] leading-[1.15] font-semibold tracking-[-0.01em] text-balance">{keep(head)}</p></At>}{captions && <Caption text={cap} className={cn('min-h-[180px]', big ? 'text-[44px] leading-[1.25] font-medium' : 'text-[36px] leading-[1.3]')} />}</div> : captions && <Caption text={cap} className="min-h-[52px] text-center text-[36px] leading-[1.3]" />}
       </div>
     </div>
@@ -217,7 +217,6 @@ function Business({ tall, beat }: SceneProps) {
     <div className={cn('flex size-full flex-col justify-center bg-background', pad(tall))}>
       <H tall={tall}>What it could do for the business</H>
       <ul className={cn('mt-12', tall ? 'space-y-9' : 'divide-y')}>{BUSINESS.map(([a, b], i) => <li key={a}><At on={beat >= i} className={cn('grid', tall ? 'gap-2' : 'grid-cols-[640px_1fr] items-baseline gap-16 py-9')}><p className={cn('font-semibold', tall ? 'text-[38px] leading-tight' : 'text-[42px] leading-tight')}>{keep(a)}</p><p className={tall ? 'text-[30px] leading-snug' : 'text-[34px] leading-snug'}>{keep(b)}</p></At></li>)}</ul>
-      <At on={beat >= 4} className="mt-12"><p className="text-[28px] text-muted-foreground">These amounts come from the example story in the prototype. They show the idea, not a forecast.</p></At>
     </div>
   )
 }
@@ -229,6 +228,6 @@ function Next({ tall, beat }: SceneProps) {
     </div>
   )
 }
-function End({ tall, actions }: SceneProps) {
-  return <Photo tall={tall}><div className={cn(pad(tall), !tall && 'max-w-[1240px]')}><h2 className={cn('font-semibold tracking-[-0.03em] text-balance', tall ? 'text-[80px] leading-[1.02]' : 'text-[116px] leading-[0.98]')}>Every screen you saw works. Try it yourself.</h2>{actions ? <div className="mt-12 flex flex-wrap gap-5">{actions}</div> : <p className="mt-8 text-[36px] text-white/85">Open the AgriFlow prototype and follow an order.</p>}<p className="mt-12 max-w-[1100px] text-[26px] leading-snug text-white/80">People, companies, prices and amounts are made up. Nothing has been tested with real users yet. Photos are from Unsplash.</p></div></Photo>
+function End({ s, tall, actions }: SceneProps) {
+  return <Photo tall={tall}><div className={cn(pad(tall), !tall && 'max-w-[1240px]')}><h2 className={cn('font-semibold tracking-[-0.03em] text-balance', tall ? 'text-[80px] leading-[1.02]' : 'text-[116px] leading-[0.98]')}>Every screen you saw works. Try it yourself.</h2>{actions ? <div className="mt-12 flex flex-wrap gap-5">{actions}</div> : <p className="mt-8 text-[36px] text-white/85">Open the AgriFlow prototype and follow an order.</p>}{!s.bare && <p className="mt-12 max-w-[1100px] text-[26px] leading-snug text-white/80">People, companies, prices and amounts are made up. Nothing has been tested with real users yet. Photos are from Unsplash.</p>}</div></Photo>
 }

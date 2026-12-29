@@ -2,7 +2,7 @@ import { CLIPS } from './clips'
 import { P, PROBLEMS, type Side } from './problems'
 
 /** One scene. `beats` are the seconds at which each part appears. */
-export interface Scene { key: string; ch: number; kind: 'title' | 'question' | 'chart' | 'voices' | 'insights' | 'chapter' | 'story' | 'problem' | 'grid' | 'later' | 'measure' | 'business' | 'next' | 'end'; name: string; d: number; beats: number[]; clip?: string; clipAt?: number; step?: Step; pid?: string }
+export interface Scene { key: string; ch: number; kind: 'title' | 'question' | 'chart' | 'voices' | 'insights' | 'chapter' | 'story' | 'problem' | 'grid' | 'later' | 'measure' | 'business' | 'next' | 'end'; name: string; d: number; beats: number[]; clip?: string; clipAt?: number; step?: Step; pid?: string; bare?: boolean }
 export interface Step { clip: string; face: string; who: string; role: string; when: string; title: string }
 
 export const CHAPTERS: { title: string; line: string; side?: Side; ids?: string[] }[] = [
@@ -16,6 +16,7 @@ export const CHAPTERS: { title: string; line: string; side?: Side; ids?: string[
   { title: 'Where it stands', line: 'What is handled, what is only partly solved, and what is left for later.' },
   { title: 'How we would measure it', line: '' },
   { title: 'What to test next', line: '' },
+  { title: 'Try it yourself', line: '' },
 ]
 
 export const STORY_A: Step[] = [
@@ -91,7 +92,7 @@ const chart = still('chart', 1, 'chart', 'What growers told researchers', [0, 0.
 const insights = still('insights', 1, 'insights', 'Seven insights', INSIGHTS.map((_, i) => 0.4 + i * 1.7), 16)
 const grid = still('grid', 7, 'grid', 'What AgriFlow handles', [0, 0.4], 11), later = still('later', 7, 'later', 'Left for later', [0, 0.5], 9)
 const measure = still('measure', 8, 'measure', 'The main measure', [0, 2.6, 6.4], 13), business = still('business', 8, 'business', 'What it could do for the business', [0.4, 2.6, 5.2, 7.8, 10.2], 13.5)
-const next = still('next', 9, 'next', 'What to test first', TESTS.map((_, i) => 0.4 + i * 2.3), 15.5), end = still('end', 9, 'end', 'Try it yourself', [0], 7)
+const next = still('next', 9, 'next', 'What to test first', TESTS.map((_, i) => 0.4 + i * 2.3), 15.5), end = still('end', 10, 'end', 'Try it yourself', [0], 7)
 
 export const FULL: Scene[] = [
   title, question, chart, voices, insights,
@@ -107,7 +108,7 @@ export const SHORT: Scene[] = [
   title, question, voices,
   chapter(3), ...pick(STORY_B, 3, 'b1', 'b2', 'b4', 'b5', 'b6', 'b7'),
   problem('pf1', 4), problem('pc1', 5), problem('pb1', 6), problem('pb2', 6),
-  grid, measure, business, { ...next, d: 13.5 }, end,
+  grid, measure, business, { ...end, bare: true },
 ]
 export const total = (l: Scene[]) => l.reduce((n, s) => n + s.d, 0)
 export const starts = (l: Scene[]) => { let n = 0; return l.map((s) => { const at = n; n += s.d; return at }) }

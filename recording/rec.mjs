@@ -13,7 +13,7 @@ const POINTER = (phone) => { const d = document.createElement('div'); d.id = 'pt
   document.documentElement.append(d); const s = document.createElement('style'); s.textContent = '[aria-label="Prototype controls"]{display:none!important}:root{--demo-h:0px!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*{cursor:none!important}'; document.head.append(s)
   window.__ptr = (x, y) => { d.style.transform = `translate(${x}px,${y}px)` }; window.__press = (on) => { d.querySelector('.dot').style.transform = phone ? (on ? 'scale(.74)' : 'scale(1)') : (on ? 'scale(1)' : 'scale(0)') } }
 export async function clip(name, { phone = false, state = 'fresh', path, w, h, at, prep } = {}) {
-  await start(); const W = w ?? (phone ? 390 : 1280), H = h ?? (phone ? 800 : 800), K = phone ? 2 : S
+  await start(); const W = w ?? (phone ? 390 : 1280), H = h ?? (phone ? 704 : 800), K = phone ? 2 : S
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: K, ...(phone ? { hasTouch: true } : {}) }), p = await ctx.newPage(); p.setDefaultTimeout(6000); await pics(ctx)
   await p.goto(BASE, { waitUntil: 'commit' }); if (state !== 'fresh') { const d = JSON.parse(fs.readFileSync(`state/${state}.json`)); await p.evaluate((d) => { for (const k in d) localStorage.setItem(k, d[k]) }, d) } else await p.evaluate(() => localStorage.clear())
   const dir = `frames/${name}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true })
