@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowLeft, Captions, CaptionsOff, List, Maximize, Minimize, Pause, Play, RotateCcw, SkipBack, SkipForward, Truck } from 'lucide-react'
+import { ArrowLeft, Captions, CaptionsOff, List, Maximize, Minimize, Pause, Play, RotateCcw, SkipBack, SkipForward, Truck, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { GUIDE } from '@/components/agri/demo'
@@ -26,6 +26,9 @@ export default function Presentation() {
   const [playing, setPlaying] = useState(!still && !film), [speed, setSpeed] = useState(1), [cc, setCc] = useState(true), [panel, setPanel] = useState<'' | 'chapters' | 'sources'>(''), [full, setFull] = useState(false), [idle, setIdle] = useState(false), [ended, setEnded] = useState(false)
   const t = useRef(+(q.get('t') ?? 0)), stalled = useRef(0), video = useRef<HTMLVideoElement>(null), root = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null)
   const s = list[Math.min(i, list.length - 1)]
+  // Only the short version has a voice so far. Browsers may refuse sound until the person has pressed something.
+  const voiced = short && !film, audio = useRef<HTMLAudioElement>(null), late = useRef(0), [sound, setSound] = useState(true), [blocked, setBlocked] = useState(false), loud = sound && !blocked
+  const speaker = () => { if (blocked) { setBlocked(false); setSound(true) } else setSound((x) => !x) }
 
   /** Set the parts of the scene that depend on time. */
   const show = useCallback((n: number, time: number) => {
@@ -34,7 +37,7 @@ export default function Presentation() {
     setCap(c && ct >= -0.4 ? (c.caps.filter(([a]) => a <= Math.max(0.02, ct)).at(-1)?.[1] ?? '') : '')
     setSec(Math.floor((at[n] + time) * 4) / 4)
   }, [list, at])
-  const jump = useCallback((n: number, time = 0) => { const k = Math.max(0, Math.min(list.length - 1, n)); t.current = time; stalled.current = 0; setI(k); setEnded(false); show(k, time) }, [list, show])
+  const jump = useCallback((n: number, time = 0) => { const k = Math.max(0, Math.min(list.length - 1, n)); t.current = time; stalled.current = 0; late.current = 0; setI(k); setEnded(false); show(k, time) }, [list, show])
   const seek = (to: number) => { const n = Math.max(0, at.findLastIndex((x) => x <= to)); jump(n, Math.min(to - at[n], list[n].d - 0.05)) }
   const toggle = useCallback(() => { if (ended) { jump(0); setPlaying(true) } else setPlaying((p) => !p) }, [ended, jump])
   const swap = (v: boolean) => { setQ(v ? { v: 'short' } : {}, { replace: true }); t.current = 0; setI(0); setEnded(false); setPlaying(true) }
@@ -52,6 +55,17 @@ export default function Presentation() {
         const pos = Math.max(0, Math.min(want, CLIPS[s.clip!].d - 0.04))
         if (inside && playing) { if (v.paused) void v.play().catch(() => {}); if (!v.seeking && Math.abs(v.currentTime - pos) > 0.3) v.currentTime = pos } else { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(v.currentTime - pos) > 0.12) v.currentTime = pos }
       }
+      const a = audio.current
+      if (a) {
+        a.muted = !sound; if (a.playbackRate !== speed) a.playbackRate = speed
+        const pos = at[i] + t.current, off = a.currentTime - pos
+        if (playing && !hold && !blocked) {
+          if (a.paused) a.play().catch((e: Error) => { if (e.name === 'NotAllowedError') setBlocked(true) })
+          if (a.readyState < 3 && sound && !a.error && late.current < 5) { hold = true; late.current += dt }
+          if (!a.seeking && Math.abs(off) > 0.4) a.currentTime = pos
+          else if (!hold && !a.seeking && a.readyState > 2) t.current = Math.max(0, t.current + off * 0.05)   // small drift: the picture follows the voice
+        } else if (!a.paused) a.pause()
+      }
       if (!playing || hold) return
       t.current += dt * speed
       if (t.current < s.d) return show(i, t.current)
@@ -60,7 +74,8 @@ export default function Presentation() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [playing, speed, s, i, list, show, jump])
+  }, [playing, speed, s, i, at, list, show, jump, sound, blocked])
+  useEffect(() => { const f = () => { if (document.hidden) audio.current?.pause() }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [])
   useEffect(() => { show(i, t.current) }, [i, show])
 
   useEffect(() => warmUp(innerWidth < innerHeight), [])
@@ -75,6 +90,7 @@ export default function Presentation() {
       else if (e.key === 'ArrowRight' && el.tagName !== 'INPUT') jump(i + 1)
       else if (e.key === 'ArrowLeft' && el.tagName !== 'INPUT') jump(t.current > 2 ? i : i - 1)
       else if (e.key.toLowerCase() === 'c') setCc((x) => !x)
+      else if (e.key.toLowerCase() === 'm' && voiced) speaker()
       else if (e.key.toLowerCase() === 'f') void screen()
     }
     addEventListener('keydown', key); return () => removeEventListener('keydown', key)
@@ -114,6 +130,8 @@ export default function Presentation() {
           </AnimatePresence>
         </div>}
         {ahead && <video key={ahead} src={`${import.meta.env.BASE_URL}clips/${ahead}.mp4`} preload="auto" muted className="hidden" />}
+        {voiced && <audio ref={audio} src={`${import.meta.env.BASE_URL}voice/short.m4a`} preload="auto" />}
+        {voiced && blocked && playing && <Button type="button" onClick={(e) => { e.stopPropagation(); setBlocked(false); setSound(true) }} className="absolute bottom-5 left-1/2 h-12 -translate-x-1/2 gap-2 rounded-full bg-white px-6 text-base font-semibold text-deep shadow-lg hover:bg-leaf-soft [&_svg]:size-5"><Volume2 />Turn on sound</Button>}
       </div>
       {!film && (
         <footer className={cn('shrink-0 px-3 pb-3 transition-opacity duration-(--dur-base) md:px-5', full && 'absolute inset-x-0 bottom-0 bg-linear-to-t from-deep to-deep/80', full && idle && 'pointer-events-none opacity-0')}>
@@ -122,9 +140,10 @@ export default function Presentation() {
             <Ctl label={ended ? 'Play again' : playing ? 'Pause' : 'Play'} onClick={toggle}>{ended ? <RotateCcw /> : playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}</Ctl>
             <Ctl label="Previous scene" onClick={() => jump(i - 1)} disabled={!i}><SkipBack className="fill-current" /></Ctl>
             <Ctl label="Next scene" onClick={() => jump(i + 1)} disabled={i === list.length - 1}><SkipForward className="fill-current" /></Ctl>
-            <span className="ml-1 shrink-0 text-sm tabular-nums">{clock(sec)} <span className="text-white/75">/ {clock(all)}</span></span>
+            <span className="ml-1 shrink-0 text-sm tabular-nums">{clock(sec)} <span className={cn('text-white/75', voiced && 'max-[430px]:hidden')}>/ {clock(all)}</span></span>
             <span className="ml-4 min-w-0 flex-1 truncate text-sm font-medium max-md:hidden">{CHAPTERS[s.ch].title}</span><span className="flex-1 md:hidden" />
             <Ctl label={`Speed, now ${speed} times`} onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} className="w-14 tabular-nums max-sm:hidden">{speed}×</Ctl>
+            {voiced && <Ctl label={loud ? 'Turn sound off' : 'Turn sound on'} onClick={speaker}>{loud ? <Volume2 /> : <VolumeX />}</Ctl>}
             <Ctl label={cc ? 'Hide captions' : 'Show captions'} aria-pressed={cc} onClick={() => setCc(!cc)}>{cc ? <Captions /> : <CaptionsOff />}</Ctl>
             <Ctl label="Chapters" onClick={() => setPanel('chapters')} className="gap-2 px-3 max-sm:w-11 max-sm:px-0"><List /><span className="max-sm:sr-only">Chapters</span></Ctl>
             {document.fullscreenEnabled && <Ctl label={full ? 'Leave full screen' : 'Full screen'} onClick={() => void screen()} className="max-sm:hidden">{full ? <Minimize /> : <Maximize />}</Ctl>}

@@ -28,9 +28,9 @@ The dark bar at the top belongs to the prototype. It switches person, moves the 
 Open `#/presentation`. It plays like a video, with clips recorded from this prototype.
 
 - **Full, 17 minutes:** the research, both stories, and all 38 problems. Each one shows the evidence, the solution on screen, what to measure, and what it could do for the business
-- **Short, 4 minutes:** the shortage story and four of the biggest problems
+- **Short, 4 minutes, with a voice-over:** the shortage story and four of the biggest problems
 
-Space pauses, the arrow keys change scene, and Chapters jumps to any problem. It says plainly what is only partly solved, and what was left for later.
+Space pauses, the arrow keys change scene, M turns the sound off, and Chapters jumps to any problem. It says plainly what is only partly solved, and what was left for later. The voice is made on the computer with Kokoro, the open voice model that [VoiceMode](https://github.com/mbailey/voicemode) uses. Its words are in `recording/narration-short.json`.
 
 ## Run it
 
