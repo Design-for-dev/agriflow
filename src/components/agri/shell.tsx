@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ChevronsUpDown, LogOut, type LucideIcon } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
@@ -52,11 +52,24 @@ function Me({ role, person, place, face }: { role: Role; person: string; place: 
   )
 }
 
-/** A phone on a laptop screen. On a real phone it fills the screen. */
+/** The device, edge to edge: 9 wide by 16 tall. The room is the space left around it. */
+const PHONE = { w: 405, h: 720, room: 32, min: 0.6, max: 840 / 720 }
+/** Moving parts are measured on the screen, so they need the phone's own scale to land in the right place. */
+const inPhone = (p: { x: number; y: number }) => { const e = document.getElementById('phone'), k = e?.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1; return { x: p.x / k, y: p.y / k } }
+/** A phone on a laptop screen: always 9:16, made smaller or larger as one piece. On a real phone it fills the screen. */
 export function PhoneShell({ children, label, bg = 'bg-background' }: { children: ReactNode; label: string; bg?: string }) {
+  const space = useRef<HTMLSpanElement>(null), [k, setK] = useState(1)
+  useLayoutEffect(() => {
+    const e = space.current; if (!e) return
+    const fit = () => setK(Math.min(PHONE.max, Math.max(PHONE.min, (e.offsetHeight - PHONE.room) / PHONE.h)))
+    fit(); const o = new ResizeObserver(fit); o.observe(e); return () => o.disconnect()
+  }, [])
   return (
-    <main id="main" className="flex min-h-[calc(100svh-var(--demo-h))] items-stretch justify-center bg-stage sm:items-center sm:py-5">
-      <div id="phone" aria-label={label} className={cn('relative isolate flex h-[calc(100svh-var(--demo-h))] w-full flex-col overflow-hidden sm:h-[min(840px,calc(100svh-var(--demo-h)-40px))] sm:w-[402px] sm:rounded-[44px] sm:border-[7px] sm:border-phone sm:shadow-2xl', bg)}>{children}</div>
+    <main id="main" className="relative flex min-h-[calc(100svh-var(--demo-h))] items-stretch justify-center bg-stage sm:items-center sm:py-4">
+      <span ref={space} aria-hidden className="pointer-events-none absolute top-0 left-0 h-[calc(100svh-var(--demo-h))] w-0" />
+      <div className="w-full sm:h-[calc(var(--phone-h)*var(--phone-k))] sm:w-[calc(var(--phone-w)*var(--phone-k))]" style={{ ['--phone-w' as string]: PHONE.w + 'px', ['--phone-h' as string]: PHONE.h + 'px', ['--phone-k' as string]: k }}>
+        <div id="phone" aria-label={label} className={cn('relative isolate flex h-[calc(100svh-var(--demo-h))] w-full flex-col overflow-hidden sm:h-(--phone-h) sm:w-(--phone-w) sm:origin-top-left sm:scale-(--phone-k) sm:rounded-[44px] sm:border-[7px] sm:border-phone sm:shadow-2xl', bg)}><MotionConfig transformPagePoint={inPhone}>{children}</MotionConfig></div>
+      </div>
     </main>
   )
 }

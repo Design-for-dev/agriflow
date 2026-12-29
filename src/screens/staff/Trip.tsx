@@ -85,7 +85,7 @@ function Wrong({ open, onClose, farm }: { open: boolean; onClose: () => void; fa
     <PhoneSheet open={open} onClose={shut} title={step === 'late' ? 'How late are you?' : step === 'away' ? `${farm} isn’t there` : 'What happened?'}>
       <div className="flex flex-col gap-2.5">
         {step === '' && <><B onClick={() => set('late')}>I am running late</B>{farm && <B onClick={() => set('away')}>{farm} isn’t there</B>}<B onClick={() => done({ kind: 'van' })}>The van broke down</B></>}
-        {step === 'late' && ([[10, '10 minutes'], [30, '30 minutes'], [60, '1 hour']] as const).map(([m, l]) => <B key={m} onClick={() => done({ kind: 'late', min: m })}>{l}</B>)}
+        {step === 'late' && <div className="grid grid-cols-3 gap-2">{([[10, '10 minutes'], [30, '30 minutes'], [60, '1 hour']] as const).map(([m, l]) => <Button key={m} variant="outline" size="xl" className="min-w-0 px-1" onClick={() => done({ kind: 'late', min: m })}>{l}</Button>)}</div>}
         {step === 'away' && <><Button size="xl" className="w-full" onClick={() => ring(true)}><Phone />{rang ? 'No answer. Call again' : `Call ${farm}`}</Button><B onClick={() => done({ kind: 'away', fix: 'back' })}>Come back later, at 9:40 am</B><B onClick={() => done({ kind: 'away', fix: 'skip' })}>Skip this farm, tell Farah</B></>}
         <button type="button" onClick={step ? () => set('') : shut} className="press focus-ring h-12 rounded-lg font-semibold text-muted-foreground">{step ? 'Back' : 'Close'}</button>
       </div>
