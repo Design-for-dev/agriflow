@@ -1,0 +1,76 @@
+import { lazy, Suspense } from 'react'
+import { MotionConfig } from 'motion/react'
+import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { DemoBar } from '@/components/agri/demo'
+import { ScrollTop } from '@/components/agri/shell'
+import { useIsMobile } from '@/hooks/use-mobile'
+import Landing from '@/screens/start/Landing'
+
+const SignIn = lazy(() => import('@/screens/start/SignIn'))
+const Coop = lazy(() => import('@/screens/coop'))
+const CoopHome = lazy(() => import('@/screens/coop/Home'))
+const CoopOrders = lazy(() => import('@/screens/coop/Orders'))
+const CoopOrder = lazy(() => import('@/screens/coop/OrderPage'))
+
+const Centre = lazy(() => import('@/screens/centre'))
+const CentreHome = lazy(() => import('@/screens/centre/Home'))
+const Requests = lazy(() => import('@/screens/centre/Requests'))
+const Request = lazy(() => import('@/screens/centre/Request'))
+const Shortage = lazy(() => import('@/screens/centre/Shortage'))
+const Split = lazy(() => import('@/screens/centre/Split'))
+const Trips = lazy(() => import('@/screens/centre/Trips'))
+
+const Staff = lazy(() => import('@/screens/staff'))
+const StaffTrip = lazy(() => import('@/screens/staff/Trip'))
+const StaffCheck = lazy(() => import('@/screens/staff/Check'))
+const StaffPhoto = lazy(() => import('@/screens/staff/Check').then((m) => ({ default: m.StaffPhoto })))
+const StaffReject = lazy(() => import('@/screens/staff/Reject'))
+
+const Farmer = lazy(() => import('@/screens/farmer'))
+const Chat = lazy(() => import('@/screens/farmer/Chat'))
+const Products = lazy(() => import('@/screens/farmer/Products'))
+const Payments = lazy(() => import('@/screens/farmer/Payments'))
+const Call = lazy(() => import('@/screens/farmer/Call'))
+
+const Buyer = lazy(() => import('@/screens/buyer'))
+const BuyerHome = lazy(() => import('@/screens/buyer/Home'))
+const Catalogue = lazy(() => import('@/screens/buyer/Catalogue'))
+const Cart = lazy(() => import('@/screens/buyer/Cart'))
+const Delivery = lazy(() => import('@/screens/buyer/Cart').then((m) => ({ default: m.Delivery })))
+const Placed = lazy(() => import('@/screens/buyer/Order').then((m) => ({ default: m.Placed })))
+const BuyerOrder = lazy(() => import('@/screens/buyer/Order'))
+const Track = lazy(() => import('@/screens/buyer/Track'))
+const Invoices = lazy(() => import('@/screens/buyer/Invoices'))
+const Quality = lazy(() => import('@/screens/buyer/Rules'))
+
+/** Messages stay clear of the buttons: corner on a laptop, top on a phone. */
+const Toasts = () => <Toaster position={useIsMobile() ? 'top-center' : 'bottom-right'} />
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider>
+        <HashRouter>
+          <ScrollTop />
+          <DemoBar />
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/sign-in/:role" element={<SignIn />} />
+              <Route path="/co-op" element={<Coop />}><Route index element={<CoopHome />} /><Route path="orders" element={<CoopOrders />} /><Route path="orders/:id" element={<CoopOrder />} /></Route>
+              <Route path="/centre" element={<Centre />}><Route index element={<CentreHome />} /><Route path="requests" element={<Requests />} /><Route path="requests/:id" element={<Request />} /><Route path="requests/:id/short" element={<Shortage />} /><Route path="requests/:id/share" element={<Split />} /><Route path="trips" element={<Trips />} /></Route>
+              <Route path="/staff" element={<Staff />}><Route index element={<StaffTrip />} /><Route path="check/:order/:farm/:crop" element={<StaffCheck />} /><Route path="photo/:load" element={<StaffPhoto />} /><Route path="reject/:order" element={<StaffReject />} /></Route>
+              <Route path="/farmer/call" element={<Call />} />
+              <Route path="/farmer" element={<Farmer />}><Route index element={<Chat />} /><Route path="products" element={<Products />} /><Route path="products/:crop" element={<Products />} /><Route path="payments" element={<Payments />} /></Route>
+              <Route path="/buyer" element={<Buyer />}><Route index element={<BuyerHome />} /><Route path="order" element={<Catalogue />} /><Route path="cart" element={<Cart />} /><Route path="delivery" element={<Delivery />} /><Route path="placed/:id" element={<Placed />} /><Route path="orders/:id" element={<BuyerOrder />} /><Route path="orders/:id/track" element={<Track />} /><Route path="invoices" element={<Invoices />} /><Route path="quality" element={<Quality />} /></Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+          <Toasts />
+        </HashRouter>
+      </TooltipProvider>
+    </MotionConfig>
+  )
+}
