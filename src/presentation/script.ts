@@ -86,7 +86,7 @@ export function problem(id: string, ch: number): Scene {
 }
 
 const PART = PROBLEMS.filter((p) => p.status === 'part' || p.status === 'open').map((p) => p.id)
-const title = still('title', 0, 'title', 'AgriFlow', [0], 5), question = still('question', 0, 'question', 'The main question', [0, 1], 9)
+const title = still('title', 0, 'title', 'Opening', [0], 5), question = still('question', 0, 'question', 'The main question', [0, 1], 9)
 const chart = still('chart', 1, 'chart', 'What growers told researchers', [0, 0.6], 11), voices = still('voices', 1, 'voices', 'One broken promise, three sides', [0, 0.5, 2.3, 4.1, 6], 10)
 const insights = still('insights', 1, 'insights', 'Seven insights', INSIGHTS.map((_, i) => 0.4 + i * 1.7), 16)
 const grid = still('grid', 7, 'grid', 'All 38 problems', [0, 0.4], 11), later = still('later', 7, 'later', 'Left for later', [0, 0.5], 9)

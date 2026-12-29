@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Films made from the walkthrough. Too large for git.
+exports/

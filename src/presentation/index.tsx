@@ -18,7 +18,7 @@ const SPEEDS = [1, 1.25, 1.5, 2]
 type W = Window & { __go?: boolean; __ready?: boolean; __done?: boolean }
 
 export default function Presentation() {
-  const [q, setQ] = useSearchParams(), go = useNavigate(), still = useReducedMotion()
+  const resume = useRef(false), [q, setQ] = useSearchParams(), go = useNavigate(), still = useReducedMotion()
   const short = q.get('v') === 'short', film = q.get('export') === '1'
   const list = useMemo(() => { const l = short ? SHORT : FULL; return film ? l.slice(+(q.get('from') ?? 0), +(q.get('to') ?? l.length)) : l }, [short, film, q])
   const at = useMemo(() => starts(list), [list]), all = total(list)
@@ -99,8 +99,8 @@ export default function Presentation() {
       {!film && !full && (
         <header className="flex h-14 shrink-0 items-center gap-1 px-2 md:px-4">
           <Ctl label="Back to the prototype" onClick={() => void go('/')} className="gap-2 px-3 max-sm:w-11 max-sm:px-0"><ArrowLeft /><span className="max-sm:sr-only">Prototype</span></Ctl>
-          <div role="radiogroup" aria-label="Length" className="mx-auto flex rounded-full bg-white/10 p-1">{([[false, `Full, ${Math.round(total(FULL) / 60)} min`], [true, `Short, ${Math.round(total(SHORT) / 60)} min`]] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={short === v} onClick={() => short !== v && swap(v)} className={cn('relative h-9 rounded-full px-4 text-sm font-semibold outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-white', short === v ? 'bg-white text-deep' : 'text-white/85 hover:text-white')}>{l}</button>)}</div>
-          <Ctl label="Sources" onClick={() => { setPlaying(false); setPanel('sources') }} className="px-3">Sources</Ctl>
+          <div role="radiogroup" aria-label="Length" className="mx-auto flex rounded-full bg-white/10 p-1">{([[false, `Full, ${Math.round(total(FULL) / 60)} min`], [true, `Short, ${Math.round(total(SHORT) / 60)} min`]] as const).map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={short === v} onClick={() => short !== v && swap(v)} className={cn('relative h-9 rounded-full px-3 text-sm font-semibold whitespace-nowrap sm:px-4 outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-white', short === v ? 'bg-white text-deep' : 'text-white/85 hover:text-white')}>{l}</button>)}</div>
+          <Ctl label="Sources" onClick={() => { resume.current = playing; setPlaying(false); setPanel('sources') }} className="px-3">Sources</Ctl>
         </header>
       )}
       <div ref={box} className="relative min-h-0 flex-1 overflow-hidden" onClick={() => !film && s.kind !== 'end' && toggle()}>
@@ -129,14 +129,14 @@ export default function Presentation() {
           </div>
         </footer>
       )}
-      <Sheet open={!!panel} onOpenChange={(o) => !o && setPanel('')}>
+      <Sheet open={!!panel} onOpenChange={(o) => { if (o) return; if (panel === 'sources' && resume.current) setPlaying(true); setPanel('') }}>
         <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-md">
           {panel === 'sources' ? <>
             <SheetHeader className="p-5 pb-2"><SheetTitle className="text-xl">Sources</SheetTitle><SheetDescription>These studies are about other groups and years. They show the problem exists. They aren’t AgriFlow’s own numbers.</SheetDescription></SheetHeader>
             <ul className="divide-y px-5 pb-8">{SOURCES.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="focus-ring block rounded py-3.5 font-medium text-primary hover:underline">{x.t}</a></li>)}</ul>
           </> : <>
             <SheetHeader className="p-5 pb-2"><SheetTitle className="text-xl">Chapters</SheetTitle><SheetDescription className="sr-only">Choose a part to watch</SheetDescription></SheetHeader>
-            <ol className="px-3 pb-8">{CHAPTERS.map((c, ch) => { const own = list.map((x, n) => [x, n] as const).filter(([x]) => x.ch === ch); return own.length > 0 && <li key={c.title} className="mb-4"><p className="flex justify-between px-2 py-1.5 font-semibold"><span>{c.title}</span><span className="text-sm font-normal text-muted-foreground tabular-nums">{clock(at[own[0][1]])}</span></p><ul>{own.map(([x, n]) => <li key={x.key}><button type="button" aria-current={n === i} onClick={() => { jump(n); setPlaying(true); setPanel('') }} className={cn('focus-ring flex min-h-11 w-full items-center rounded-lg px-2 text-left text-[15px] hover:bg-muted', n === i ? 'bg-leaf-soft font-semibold text-primary' : 'text-muted-foreground')}>{x.kind === 'chapter' ? 'Start of this part' : x.name}</button></li>)}</ul></li> })}</ol>
+            <ol className="px-3 pb-8">{CHAPTERS.map((c, ch) => { const own = list.map((x, n) => [x, n] as const).filter(([x]) => x.ch === ch); return own.length > 0 && <li key={c.title} className="mb-4"><p className="flex justify-between px-2 py-1.5 font-semibold"><span>{c.title}</span><span className="text-sm font-normal text-muted-foreground tabular-nums">{clock(at[own[0][1]])}</span></p><ul>{own.map(([x, n]) => <li key={x.key}><button type="button" ref={(el) => { if (n === i) el?.scrollIntoView({ block: 'center' }) }} aria-current={n === i} onClick={() => { jump(n); setPlaying(true); setPanel('') }} className={cn('focus-ring flex min-h-11 w-full items-center rounded-lg px-2 text-left text-[15px] hover:bg-muted', n === i ? 'bg-leaf-soft font-semibold text-primary' : 'text-muted-foreground')}>{x.kind === 'chapter' ? 'Start of this part' : x.name}</button></li>)}</ul></li> })}</ol>
           </>}
         </SheetContent>
       </Sheet>
