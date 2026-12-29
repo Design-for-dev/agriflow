@@ -10,10 +10,10 @@ export const CHAPTERS: { title: string; line: string; side?: Side; ids?: string[
   { title: 'What the research says', line: '' },
   { title: 'One order, start to end', line: 'XYZ, a grocery chain, orders 485 kg of vegetables nine days ahead.' },
   { title: 'When supply changes', line: 'Green Lane Foods is waiting for 100 kg of tomatoes. Two days before pickup, a farm isn’t ready.' },
-  { title: 'Farmers', line: 'Will I be paid fairly, and soon?', side: 'farmer', ids: ['pf1', 'pf2', 'pf3', 'pf4', 'pf5', 'pf6', 'pf7'] },
-  { title: 'The co-op', line: 'Can we keep this promise?', side: 'coop', ids: ['pc1', 'pc2', 'pc3', 'pc4', 'pc5', 'pc6', 'pc11'] },
-  { title: 'Buyers', line: 'Will it arrive as ordered?', side: 'buyer', ids: ['pb1', 'pb2', 'pb3', 'pb4', 'pb5', 'pb6', 'pb12'] },
-  { title: 'Not finished yet', line: 'What is only partly solved, still open, or left for later.' },
+  { title: 'Farmers', line: 'Will I be paid fairly, and soon?', side: 'farmer', ids: ['pf1', 'pf2', 'pf3', 'pf4', 'pf5', 'pf6', 'pf7', 'pf8'] },
+  { title: 'The co-op', line: 'Can we keep this promise?', side: 'coop', ids: ['pc1', 'pc2', 'pc3', 'pc4', 'pc5', 'pc6', 'pc7', 'pc9', 'pc11'] },
+  { title: 'Buyers', line: 'Will it arrive as ordered?', side: 'buyer', ids: ['pb1', 'pb2', 'pb3', 'pb4', 'pb5', 'pb6', 'pb7', 'pb8', 'pb12'] },
+  { title: 'Where it stands', line: 'What is handled, what is only partly solved, and what is left for later.' },
   { title: 'How we would measure it', line: '' },
   { title: 'What to test next', line: '' },
 ]
@@ -89,7 +89,7 @@ const PART = PROBLEMS.filter((p) => p.status === 'part' || p.status === 'open').
 const title = still('title', 0, 'title', 'Opening', [0], 5), question = still('question', 0, 'question', 'The main question', [0, 1], 9)
 const chart = still('chart', 1, 'chart', 'What growers told researchers', [0, 0.6], 11), voices = still('voices', 1, 'voices', 'One broken promise, three sides', [0, 0.5, 2.3, 4.1, 6], 10)
 const insights = still('insights', 1, 'insights', 'Seven insights', INSIGHTS.map((_, i) => 0.4 + i * 1.7), 16)
-const grid = still('grid', 7, 'grid', 'All 38 problems', [0, 0.4], 11), later = still('later', 7, 'later', 'Left for later', [0, 0.5], 9)
+const grid = still('grid', 7, 'grid', 'What AgriFlow handles', [0, 0.4], 11), later = still('later', 7, 'later', 'Left for later', [0, 0.5], 9)
 const measure = still('measure', 8, 'measure', 'The main measure', [0, 2.6, 6.4], 13), business = still('business', 8, 'business', 'What it could do for the business', [0.4, 2.6, 5.2, 7.8, 10.2], 13.5)
 const next = still('next', 9, 'next', 'What to test first', TESTS.map((_, i) => 0.4 + i * 2.3), 15.5), end = still('end', 9, 'end', 'Try it yourself', [0], 7)
 

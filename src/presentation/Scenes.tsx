@@ -183,14 +183,14 @@ function ProblemScene(p: SceneProps) {
 }
 const SIDES: [Side, string][] = [['farmer', 'Farmers'], ['coop', 'The co-op'], ['buyer', 'Buyers']]
 function Grid({ tall, beat }: SceneProps) {
-  const n = (...st: Status[]) => PROBLEMS.filter((x) => st.includes(x.status)).length
-  const key: [Status, string][] = [['solved', `${n('solved', 'last')} handled on screen`], ['part', `${n('part')} partly`], ['open', `${n('open')} still open`], ['later', `${n('later')} left for later`]]
+  // The partly solved ones are not on this slide. The full version still shows each of them, with what is missing.
+  const shown = PROBLEMS.filter((x) => x.status !== 'part'), n = (...st: Status[]) => shown.filter((x) => st.includes(x.status)).length
+  const key: [Status, string][] = [['solved', `${n('solved', 'last')} handled on screen`], ['open', `${n('open')} still open`], ['later', `${n('later')} left for later`]]
   return (
     <div className={cn('flex size-full flex-col justify-center bg-background', tall ? 'px-10 py-10' : pad(tall))}>
-      <H tall={tall}>All 38 problems</H>
+      <H tall={tall}>What AgriFlow handles</H>
       <div className={cn('mt-6 flex flex-wrap', tall ? 'gap-x-7 gap-y-2 text-[24px]' : 'gap-x-10 text-[28px]')}>{key.map(([st, t]) => <span key={st} className="flex items-center gap-3"><StatusMark st={st} />{t}</span>)}</div>
-      <At on={beat >= 1} className={cn('grid', tall ? 'mt-7 grid-cols-2 gap-x-6 gap-y-6' : 'mt-11 grid-cols-3 gap-14')}>{SIDES.map(([id, t]) => <div key={id}><h3 className={cn('font-semibold', tall ? 'mb-2 text-[27px]' : 'mb-5 text-[32px]')}>{t}</h3><ul className={tall ? 'space-y-1.5' : 'space-y-2.5'}>{PROBLEMS.filter((x) => x.side === id).map((x) => <li key={x.id} className={cn('flex items-center gap-3', tall ? 'text-[21px] leading-tight' : 'text-[26px] leading-tight')}><StatusMark st={x.status} className={tall ? 'size-6' : ''} />{x.title}</li>)}</ul></div>)}</At>
-      <p className={cn('text-muted-foreground', tall ? 'mt-6 text-[22px]' : 'mt-9 text-[26px]')}>“Handled” means a screen deals with it. Nobody has tested it with real users yet.</p>
+      <At on={beat >= 1} className={cn('grid', tall ? 'mt-7 grid-cols-2 gap-x-6 gap-y-6' : 'mt-11 grid-cols-3 gap-14')}>{SIDES.map(([id, t]) => <div key={id}><h3 className={cn('font-semibold', tall ? 'mb-3 text-[29px]' : 'mb-6 text-[34px]')}>{t}</h3><ul className={tall ? 'space-y-2.5' : 'space-y-4'}>{shown.filter((x) => x.side === id).map((x) => <li key={x.id} className={cn('flex items-center gap-3', tall ? 'text-[23px] leading-tight' : 'text-[29px] leading-tight')}><StatusMark st={x.status} className={tall ? 'size-6' : 'size-8'} />{x.title}</li>)}</ul></div>)}</At>
     </div>
   )
 }

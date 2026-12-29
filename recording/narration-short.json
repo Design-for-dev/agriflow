@@ -25,7 +25,7 @@
   {"id": "13-late-a", "at": 157.5, "end": 161.0, "text": "Buyers also complain that bad news comes too late."},
   {"id": "13-late-b", "at": 161.3, "end": 168.4, "text": "So the co-op asks early, with a plan ready. The buyer can agree, or pick another way."},
   {"id": "13-late-c", "at": 168.8, "end": 173.3, "text": "More days of warning could keep part of the sale, instead of losing it all."},
-  {"id": "14-all", "at": 173.9, "end": 184.3, "text": "In all, we mapped thirty-eight problems. Twenty-one are handled on screen, and fourteen partly. Nothing has been tested with real users yet."},
+  {"id": "14-all", "at": 173.9, "end": 184.3, "text": "In all, twenty-six problems are handled on screen. One is still open, and two are left for later. Nothing has been tested with real users yet."},
   {"id": "15-measure", "at": 184.9, "end": 197.3, "text": "One number matters most: orders delivered as last agreed with the buyer. Around it, we would watch farmer replies, days to payment, and rejected produce."},
   {"id": "16-business", "at": 197.9, "end": 210.8, "text": "For the business, that could mean fewer lost sales, less money lost on rejected produce, smaller loans, and more orders with the same team. These are examples, not a forecast."},
   {"id": "17-next", "at": 211.4, "end": 224.3, "text": "Next, we would test the biggest guesses. Will farmers report a shortfall in time? Will buyers accept a shortage if they hear early? Will managers trust a suggested split?"},
