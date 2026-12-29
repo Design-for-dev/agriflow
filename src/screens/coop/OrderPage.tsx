@@ -29,7 +29,7 @@ export default function OrderPage() {
   const [look, setLook] = useState<CentreId | null>(null), [sure, setSure] = useState(false), [checks, setChecks] = useState(false)
   if (!o) return <Navigate to="/co-op/orders" replace />
   const p = planOf(d, id), st = statusOf(d, id), tl = stepsOf(d, id, 'coop'), m = orderMoney(d, id), B = buyerOf(o), begun = isBegun(o), s = o.plan
-  const sup = s.c, v = look ?? sup, done = o.kind === 'done', running = !!o.accepted || begun
+  const sup = s.c, v = look ?? sup, done = o.kind === 'done'
   const canPlan = !done && !begun && (o.kind === 'choose' || o.kind === 'fix' || s.c !== o.centre) && o.collected == null
   const gapsOpen = canPlan && p.short.length > 0 && (o.kind !== 'fix' || o.id !== '1042' || shorts(d, o).length > 0)
   const waiting = s.sent === 'buyer' && !s.ans, ready = p.agreed && !s.go

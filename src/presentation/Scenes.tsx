@@ -19,8 +19,13 @@ const src = (f: string) => `${import.meta.env.BASE_URL}clips/${f}`
 function At({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) {
   return <motion.div initial={false} animate={{ opacity: on ? 1 : 0, y: on ? 0 : 8 }} transition={slow} aria-hidden={!on} className={className}>{children}</motion.div>
 }
+const faceSrc = (who: string) => (who === 'XYZ' ? PHOTO.shelves(240, 240) : FACE[who](240, 240))
+/** Load the pictures before their scene comes up. */
+export function warmUp(tall: boolean) {
+  for (const u of [...new Set(PROBLEMS.map((p) => faceSrc(p.face))), tall ? PHOTO.fields(1100, 1900) : PHOTO.fields(1920, 1080)]) new Image().src = u
+}
 function Face({ who, className }: { who: string; className?: string }) {
-  return <img src={who === 'XYZ' ? PHOTO.shelves(240, 240) : FACE[who](240, 240)} alt="" className={cn('shrink-0 rounded-full bg-leaf-soft object-cover', className)} />
+  return <img src={faceSrc(who)} alt="" className={cn('shrink-0 rounded-full bg-leaf-soft object-cover', className)} />
 }
 function Dir({ to, className }: { to: 'up' | 'down'; className?: string }) {
   const I = to === 'up' ? ArrowUp : ArrowDown

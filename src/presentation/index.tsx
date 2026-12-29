@@ -10,7 +10,7 @@ import { base } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { CLIPS } from './clips'
 import { SOURCES } from './problems'
-import SceneView from './Scenes'
+import SceneView, { warmUp } from './Scenes'
 import { CHAPTERS, FULL, SHORT, starts, total } from './script'
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -62,6 +62,8 @@ export default function Presentation() {
     return () => cancelAnimationFrame(raf)
   }, [playing, speed, s, i, list, show, jump])
   useEffect(() => { show(i, t.current) }, [i, show])
+
+  useEffect(() => warmUp(innerWidth < innerHeight), [])
 
   // Recording: wait until the page is told to start.
   useEffect(() => { if (!film) return; const w = window as W; w.__ready = true; const id = setInterval(() => { if (w.__go) { clearInterval(id); setPlaying(true) } }, 30); return () => clearInterval(id) }, [film])

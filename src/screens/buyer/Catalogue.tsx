@@ -21,11 +21,11 @@ const CATS: { id: string; name: string; crops: string[] }[] = [
   { id: 'bea', name: 'Beans and okra', crops: ['Beans', 'Okra'] }, { id: 'chi', name: 'Green chillies', crops: ['Green chillies'] }, { id: 'fru', name: 'Fruits', crops: ['Watermelon', 'Mangoes'] }, { id: 'low', name: 'Lower price', crops: ['Cauliflower', 'Cabbage'] },
 ]
 const SOON = [['Watermelon', 'Likely in March', 'fru'], ['Cucumber', 'Likely in March', 'tom'], ['Mangoes', 'Likely in May', 'fru']]
+const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{children}</div>
 export default function Catalogue() {
   const d = useApp(), [find, setFind] = useState(''), [cat, setCat] = useState(''), [see, setSee] = useState<Crop | null>(null), [lot, setLot] = useState<Lot | null>(null), [how, setHow] = useState(false)
   const f = find.trim().toLowerCase(), hit = (n: string) => !f || n.toLowerCase().includes(f), n = d.cart.deliver
   const items = CATALOGUE.filter((c) => hit(c.crop) && (!cat || f || c.cat === cat)), lots = lotsListed(d).filter((l) => l.left > 0 && hit(l.crop + ' lower price second quality ' + l.flaw) && (!cat || f || cat === 'low')), soon = SOON.filter(([x, , c]) => hit(x) && (!cat || f || c === cat))
-  const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{children}</div>
   const group = (g: 'ev' | 'gr') => items.filter((c) => c.group === g)
   return (
     <>

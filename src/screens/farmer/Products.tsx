@@ -42,7 +42,7 @@ const useDates = () => { const { l } = useWords(); const one = (n: number) => { 
 function facts(d: Data, id: string) { const r = rows(d, id), h = r.filter((x) => x.harvest), next = h.find((x) => !x.done), last = h[h.length - 1]; return { r, next, last } }
 
 export default function Products() {
-  const { crop } = useParams(), d = useApp(), { l, L } = useWords(), go = useNavigate(), when = useDates()
+  const { crop } = useParams(), d = useApp(), { L } = useWords(), go = useNavigate(), when = useDates()
   const list = CROPS.filter((c) => c.id !== 'b' || d.chat.beans), one = list.find((c) => c.id === crop)
   const line = (c: (typeof CROPS)[number]) => { const f = facts(d, c.id), x = f.next ?? f.last; return { lab: f.next ? L('nh') : f.last ? L('had') : c.id === 'b' ? L('wait') : L('nod'), date: x ? when(x.from, x.to) : '', kg: x ? `${x.kg} ${L('kg')}` : '' } }
   if (one) return <Detail key={one.id} c={one} />

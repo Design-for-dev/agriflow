@@ -1,7 +1,7 @@
 import type { NeedRow } from '@/components/agri/needs'
 import type { Data, Order } from '@/store/types'
 import { and, cap, day, kg, low, plural, sum } from '@/lib/format'
-import { buyerOf, collectDay, collectTrips, deliveryTrips, linesFor, needHere, orderKg, runsHere, shareReady, shorts, statusOf, waiting } from '@/store/derive'
+import { buyerOf, collectDay, collectTrips, deliveryTrips, needHere, orderKg, runsHere, shareReady, shorts, statusOf, waiting } from '@/store/derive'
 
 /** Orders this centre works on. Finished ones drop off a few days after delivery. */
 export const centreOrders = (d: Data): Order[] => Object.values(d.orders).filter((o) => runsHere(d, o) && (o.accepted || o.plan.sent) && (!o.received || o.deliver >= d.day - 2) && !(o.kind === 'done' && d.day > o.deliver)).sort((a, b) => collectDay(a) - collectDay(b) || a.deliver - b.deliver || a.id.localeCompare(b.id))
