@@ -50,7 +50,7 @@ export default function Chat() {
   return (
     <Page>
       <div className={cn(open && 'max-md:hidden')}><PageHead title="Farmer chat" /></div>
-      <div className="grid gap-x-8 md:grid-cols-[290px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-[290px_minmax(0,1fr)]">
         <div className={cn(open && 'max-md:hidden')}>
           <Segments label="Messages" value={tab} onChange={setTab} items={[{ id: 'wait', label: 'Waiting', n }, { id: 'all', label: 'All', n: FARMS.length }]} />
           <ul className="mt-3 flex flex-col gap-0.5">{shown.map((f) => { const l = said(f).at(-1)!, w = wait(f); return <li key={f.id}><button type="button" aria-current={f.id === cur.id} onClick={() => setQ({ with: f.id }, { replace: open })} className={cn('press focus-ring flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-muted', f.id === cur.id && 'md:bg-accent md:hover:bg-accent')}>

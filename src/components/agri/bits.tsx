@@ -86,9 +86,9 @@ export function KgStepper({ value, onChange, min = 0, max = 9999, step = 5, labe
       className={cn('press focus-ring relative grid shrink-0 place-items-center text-primary select-none hover:bg-accent disabled:text-muted-foreground disabled:opacity-40', B, size === 'sm' && 'after:absolute after:-inset-1')}><Icon className={size === 'xl' ? 'size-7' : 'size-[18px]'} strokeWidth={2.4} /></button>
   )
   return (
-    <span className={cn('inline-flex w-fit shrink-0 items-center overflow-hidden rounded-lg border border-input bg-card', size === 'xl' && 'rounded-2xl', H, className)}>
+    <span className={cn('inline-flex w-fit shrink-0 items-stretch overflow-hidden rounded-lg border border-input bg-card', size === 'xl' && 'rounded-2xl', H, className)}>
       {btn(-step, Minus, 'Less', value <= min)}
-      <span className="flex items-baseline justify-center">{unit === '₹' && <span className="pl-1.5 font-semibold">₹</span>}
+      <span className="flex items-baseline justify-center self-center">{unit === '₹' && <span className="pl-1.5 font-semibold">₹</span>}
         <input inputMode="numeric" aria-label={`${label}, ${unit}`} value={text ?? value} onFocus={(e) => { setText(String(value)); e.target.select() }} onChange={(e) => { const t = e.target.value.replace(/\D/g, '').slice(0, 4); setText(t); if (t) { const n = Math.min(max, Math.max(min, Number(t))); live.current = n; onChange(n) } }} onBlur={() => setText(null)} onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); setText(null); go(step) } if (e.key === 'ArrowDown') { e.preventDefault(); setText(null); go(-step) } if (e.key === 'Enter') e.currentTarget.blur() }}
           className={cn('bg-transparent text-right font-semibold outline-none', I, 'w-[calc(var(--n)*1ch+0.4ch)] min-w-0')} style={{ ['--n' as string]: Math.max(2, String(text ?? value).length) }} />
         {unit === '₹' ? <span className="w-1.5" /> : <span className={cn('pl-1 text-muted-foreground', size === 'xl' ? 'pr-2 text-lg' : 'pr-1.5 text-[13px]')}>{unit}</span>}
@@ -137,7 +137,7 @@ export function Section({ title, sub, action, children, className, id }: { title
 }
 /** A quiet panel. Never put one inside another. */
 export const Panel = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn('rounded-xl border bg-card', className)}>{children}</div>
-export const TextLink = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <Link to={to} className={cn('focus-ring press rounded font-semibold text-primary underline-offset-4 hover:underline', className)}>{children}</Link>
+export const TextLink = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <Link to={to} className={cn('focus-ring press relative rounded font-semibold text-primary underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 hover:underline', className)}>{children}</Link>
 export function Pair({ k, v, strong, bad, className }: { k: ReactNode; v: ReactNode; strong?: boolean; bad?: boolean; className?: string }) {
   return <div className={cn('flex items-baseline justify-between gap-4 py-2', strong && 'text-base font-semibold', className)}><span className={strong ? '' : 'text-muted-foreground'}>{k}</span><span className={cn('text-right font-medium', strong && 'font-semibold', bad && 'text-bad')}>{v}</span></div>
 }
@@ -169,7 +169,7 @@ export function Segments<T extends string>({ value, onChange, items, label, clas
       {items.map((x) => (
         <button key={x.id} role="tab" type="button" aria-selected={value === x.id} onClick={() => onChange(x.id)} className={cn('press focus-ring relative h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold text-muted-foreground hover:text-foreground', value === x.id && 'text-accent-foreground')}>
           {value === x.id && <motion.span layoutId={'seg' + label} transition={base} className="absolute inset-0 rounded-full bg-accent" />}
-          <span className="relative">{x.label}{x.n != null && <span className="ml-1.5 font-medium opacity-70">{x.n}</span>}</span>
+          <span className="relative">{x.label}{x.n != null && <span className="ml-1.5 font-medium opacity-85">{x.n}</span>}</span>
         </button>
       ))}
     </div>

@@ -28,7 +28,7 @@ export function CentreMap({ buyer, routes, picked, looking, cover, total, onLook
         const x = CENTRES[c], on = seen.has(c), n = cover(c)
         return (
           <button key={c} type="button" onClick={() => onLook(c)} aria-pressed={looking === c} aria-label={`${x.name} centre, ${B.dist[c].km} km, has ${n} of ${total} items`} style={{ left: `${x.x / 9}%`, top: `${x.y / 4.3}%` }}
-            className={cn('press focus-ring absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card px-2.5 py-1.5 text-left leading-tight whitespace-nowrap shadow-sm hover:border-ring active:!scale-100', on && 'border-primary bg-primary text-primary-foreground', looking === c && 'ring-3 ring-ring/45')}>
+            className={cn('press focus-ring absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card px-2.5 py-1.5 text-left leading-tight whitespace-nowrap shadow-sm hover:border-ring active:!scale-100 max-sm:after:absolute max-sm:after:-inset-2', on && 'border-primary bg-primary text-primary-foreground', looking === c && 'ring-3 ring-ring/45')}>
             <span className="block text-[13px] font-semibold">{x.name}</span>
             <span className={cn('hidden text-xs sm:block', on ? 'text-white/85' : 'text-muted-foreground')}>{B.dist[c].km} km, {total > 1 ? `${n} of ${total} items` : n ? 'has enough' : 'not enough'}</span>
             {c === picked && <span className="sr-only">Supplying this order</span>}

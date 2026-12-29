@@ -51,7 +51,7 @@ export function DemoBar() {
   const nextI = guide ? guide.steps.findIndex((s) => !s.done(d)) : -1, next = guide?.steps[nextI]
   const visit = (r: Role, path: string) => { if (here?.id !== r) toast.dismiss(); enter(r); void go(path) }
   const step = (s: GuideStep) => { if (s.day && now().day < s.day) { goTo(s.day); told() } visit(s.role, s.path); setG(false) }
-  const told = () => { const f = now().filled; toast(`It is ${fday(now().day)}`, { description: f.length ? `Meanwhile: ${f.slice(0, 3).map((x) => `${x.who} ${x.text}`).join('. ')}${f.length > 3 ? `, and ${f.length - 3} more.` : '.'}` : undefined, duration: 4500 }) }
+  const told = () => { const f = now().filled; toast(`It is ${fday(now().day)}`, { description: f.length ? `Meanwhile: ${f.slice(0, 3).map((x) => `${x.who} ${x.text}`).join('. ')}${f.length > 3 ? `, and ${f.length - 3} more.` : '.'}` : undefined, duration: 4500, classNames: { toast: '!bg-demo !text-demo-foreground !border-demo-2', description: '!text-demo-foreground/80' } }) }
   const id = pathname.match(/\/(?:orders|requests)\/(\w+)/)?.[1], o = id ? d.orders[id] : undefined
   const waits = o && o.plan.sent === 'buyer' && !o.plan.ans && here?.id === 'coop' ? o : undefined
   const asBuyer = useMemo(() => {

@@ -331,10 +331,10 @@ function endOf(d: Data, next: number, say: (who: string, text: string) => void) 
     d.loads.forEach((l) => { if (l.day === 13 && !l.check) l.check = 'ok' })
     const g = d.loads.find((l) => l.id === 'L1')!
     if (!g.lot) { g.lot = 'asked'; d.lots.push({ id: 'AL1', crop: 'Cabbage', kg: 6, left: 6, price: 10, flaw: 'Yellow outer leaves', why: 'It is fresh and tight inside, with yellow outer leaves. It was checked again at Mhasrul centre.', centre: 'n', farm: 'George', load: 'L1', order: '1049', status: 'asked', day: 13 }); say('Farah', 'asked to list 6 kg of cabbage at a lower price') }
-    d.lots.filter((l) => l.status === 'asked').forEach((l) => { l.status = 'listed'; const x = d.loads.find((y) => y.id === l.load); if (x) x.lot = 'listed'; say('Meera', `listed ${fkg(l.kg)} of ${low(l.crop)} at ${inr(l.price)} a kg`) })
+    d.lots.filter((l) => l.status === 'asked').forEach((l) => { l.status = 'listed'; const x = d.loads.find((y) => y.id === l.load); if (x) x.lot = 'listed'; say('Meera', `listed ${fkg(l.kg)} of ${low(l.crop)} at a lower price`) })
     const r = d.orders['1036'].rejects[0]
     if (!r.suggest) r.suggest = 'lower'
-    if (!r.decision) { r.decision = 'lower'; d.lots.push({ id: 'R1036C', crop: 'Cauliflower', kg: 8, left: 8, price: 18, flaw: 'Brown spots', why: 'It is firm and good to eat, with some brown spots. It came back from another delivery and was checked again at Niphad centre.', centre: 'p', order: '1036', status: 'listed', day: 13 }); say('Meera', 'listed 8 kg of cauliflower at ₹18 a kg') }
+    if (!r.decision) { r.decision = 'lower'; d.lots.push({ id: 'R1036C', crop: 'Cauliflower', kg: 8, left: 8, price: 18, flaw: 'Brown spots', why: 'It is firm and good to eat, with some brown spots. It came back from another delivery and was checked again at Niphad centre.', centre: 'p', order: '1036', status: 'listed', day: 13 }); say('Meera', 'listed 8 kg of cauliflower at a lower price') }
     const q = d.questions[0]; if (!q.status) { q.status = 'keep'; q.reason = 'The farm scale, the centre scale and the photos all show 48 kg.'; say('Farah', 'kept Lakshmi’s weight at 48 kg, with the photos') }
     if (d.orders['1042'].accepted && shorts(d, d.orders['1042']).length && !isBegun(d.orders['1042'])) {
       const o = d.orders['1042']

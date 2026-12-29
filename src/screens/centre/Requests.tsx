@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { FARM_CAN, type Crop, type Farmer } from '@/data/story'
 import { and, cap, day, dayShort, kg, low, range, sum, weekday } from '@/lib/format'
 import { askEarly, setIdea, useApp } from '@/store/store'
-import { buyerOf, collectDay, collectTrips, deliveryTrips, orderKg, statusOf } from '@/store/derive'
+import { buyerOf, collectDay, collectTrips, deliveryTrips, orderKg, statusOf, jobHere } from '@/store/derive'
 import { CropImage, CropRow, DoneMark, Nothing, Page, PageHead, Section, Segments, StatusBadge, TextLink, HarvestRange, weekTicks } from '@/components/agri/bits'
 import { centreOrders } from './needs'
 import { cn } from '@/lib/utils'
@@ -37,7 +37,7 @@ export default function Requests() {
           <Section title="Ways to save a trip">
             <ul className="flex flex-col gap-5">
               {d.day < 15 && <li><p className="font-semibold">Send FreshMart’s potatoes a day early</p><p className="mt-0.5 text-sm text-muted-foreground">Friday’s van carries {kg(fri - (d.ideas.early === 'yes' ? 300 : 0))} and has room for 600 kg. With these 300 kg, Saturday’s trip gets lighter. FreshMart has to agree.</p>{d.ideas.early === '' ? <Button size="sm" variant="outline" className="mt-2" onClick={() => { askEarly(); toast.success('Meera will ask FreshMart') }}>Ask Meera</Button> : d.ideas.early === 'asked' ? <p className="mt-2 text-sm font-semibold text-info">Waiting for FreshMart’s answer</p> : d.ideas.early === 'yes' ? <DoneMark className="text-sm">Agreed. They go on {day(o47.deliver)}</DoneMark> : <p className="mt-2 text-sm font-semibold text-muted-foreground">FreshMart prefers Saturday</p>}</li>}
-              {x54 && d.day < 18 && <li><p className="font-semibold">Collect XYZ’s potatoes and carrots on Monday</p><p className="mt-0.5 text-sm text-muted-foreground">The van is out for onions that day. They keep well until Friday. Cauliflower and green chillies don’t, so they stay on Thursday.</p>{!x54.accepted ? <p className="mt-2 text-sm text-muted-foreground">Choose the farms for this order first. <TextLink to="/centre/requests/1054">Choose farms</TextLink></p> : d.ideas.monday ? <DoneMark className="text-sm">The farms were asked about Monday</DoneMark> : <Button size="sm" variant="outline" className="mt-2" onClick={() => { setIdea('monday', 'asked'); toast.success('The farms will get the question', { description: 'The pickup stays on Thursday until they say yes.' }) }}>Ask the farms</Button>}</li>}
+              {x54 && jobHere(d, x54) && d.day < 18 && <li><p className="font-semibold">Collect XYZ’s potatoes and carrots on Monday</p><p className="mt-0.5 text-sm text-muted-foreground">The van is out for onions that day. They keep well until Friday. Cauliflower and green chillies don’t, so they stay on Thursday.</p>{!x54.accepted ? <p className="mt-2 text-sm text-muted-foreground">Choose the farms for this order first. <TextLink to="/centre/requests/1054">Choose farms</TextLink></p> : d.ideas.monday ? <DoneMark className="text-sm">The farms were asked about Monday</DoneMark> : <Button size="sm" variant="outline" className="mt-2" onClick={() => { setIdea('monday', 'asked'); toast.success('The farms will get the question', { description: 'The pickup stays on Thursday until they say yes.' }) }}>Ask the farms</Button>}</li>}
               {d.day >= 18 && <li className="text-sm text-muted-foreground">No ideas right now. The vans are well filled this week.</li>}
             </ul>
           </Section>
