@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { MapPin, Undo2 } from 'lucide-react'
+import { ChevronDown, MapPin, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { BUYERS, CENTRES, CENTRE_IDS, CROPS, type CentreId, type Crop } from '@/data/story'
-import { and, clock, day, inr, kg, list, low, plural, rel, sum, own } from '@/lib/format'
-import type { Mode } from '@/lib/planner'
+import { and, cap, clock, day, inr, kg, list, low, plural, rel, sum, own } from '@/lib/format'
 import { acceptIdea, askBuyer, coopSays, decideReject, payItself, setDraft, setPlan, startCollection, undoReject, useApp } from '@/store/store'
 import { buyerOf, heldBy, isBegun, ledger, good, linesFor, loadFor, loadsOf, onVan, orderKg, orderMoney, payDay, payFarmsDay, termsOf, planOf, shorts, statusOf, stepsOf, weekOf } from '@/store/derive'
-import { Choice, CropImage, DoneMark, Face, Fold, Kg, KgStepper, Money, Note, Page, PageHead, Pair, Panel, Section, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
+import { Choice, CropImage, DoneMark, Face, Fold, Kg, KgStepper, Money, Page, PageHead, Pair, Panel, Section, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
 import { CentreMap } from '@/components/agri/map'
+import { fineCrops, planSoFar, Shortage, ShortMap, undecided } from './Shortage'
 import { Everyone } from '@/components/agri/ordertalk'
 import { Conversation } from '@/components/agri/talk'
 import { Confirm, Details } from '@/components/agri/panels'
@@ -27,13 +27,16 @@ export const nameOf = (c: CentreId) => `${CENTRES[c].name} centre`
 
 export default function OrderPage() {
   const { id = '' } = useParams(), d = useApp(), o = d.orders[id]
-  const [look, setLook] = useState<CentreId | null>(null), [sure, setSure] = useState(false), [checks, setChecks] = useState(false)
+  const [look, setLook] = useState<CentreId | null>(null), [sure, setSure] = useState(false), [checks, setChecks] = useState(false), [at, setAt] = useState(0), [stock, setStock] = useState(false)
   if (!o) return <Navigate to="/co-op/orders" replace />
   const p = planOf(d, id), st = statusOf(d, id), tl = stepsOf(d, id, 'coop'), m = orderMoney(d, id), B = buyerOf(o), begun = isBegun(o), s = o.plan
   const sup = s.c, v = look ?? sup, done = o.kind === 'done'
   const canPlan = !done && !begun && (o.kind === 'choose' || o.kind === 'fix' || s.c !== o.centre) && o.collected == null
   const gapsOpen = canPlan && p.short.length > 0 && (o.kind !== 'fix' || o.id !== '1042' || shorts(d, o).length > 0)
   const waiting = s.sent === 'buyer' && !s.ans, ready = p.agreed && !s.go
+  // While something is missing the map sits beside the choices, and nothing counts as planned until it is chosen
+  const choosing = gapsOpen && !waiting && !ready, open = choosing ? undecided(o, p) : [], q = open.length ? planSoFar(d, o) : p, item = p.short.includes(at) ? at : p.short[0]
+  const money = open.length ? { buyer: q.pay, farm: q.farm, transport: q.transportTotal, keep: q.keep, rejected: 0 } : m
   const now = whatNow()
 
   function whatNow(): { t: string; s: string; tone: 'ok' | 'warn' | 'bad' | 'info' } {
@@ -53,7 +56,7 @@ export default function OrderPage() {
     if (s.ans === 'day') return { t: `${B} suggests ${day(s.altDay ?? o.deliver + 3)}`, s: 'Accept the new day, or change the plan and ask again.', tone: 'warn' }
     if (s.ans === 'swap') return { t: `${B} would like ${low(s.swap ?? '')} instead`, s: 'Accept it, or change the plan and ask again.', tone: 'warn' }
     if (waiting) return { t: `Waiting for ${B} to answer`, s: 'Nothing goes to the centres until they agree. No reply does not count as yes.', tone: 'info' }
-    if (o.kind === 'choose') return { t: 'Choose a centre for this order', s: p.short.length ? `${CENTRES[s.c].name} covers ${p.cover(s.c)} of ${plural(o.lines.length, 'item')}. ${and(p.short.map((i) => `${o.lines[i].crop} are ${kg(p.miss(s.c, i))} short`))}.` : `${CENTRES[s.c].name} has everything ${B} needs.`, tone: 'warn' }
+    if (o.kind === 'choose') return p.short.length ? { t: `${CENTRES[s.c].name} has ${p.cover(s.c)} of the ${plural(o.lines.length, 'item')}`, s: `Choose what to do about the ${and(p.short.map((i) => low(o.lines[i].crop)))}.`, tone: 'warn' } : { t: 'Choose a centre for this order', s: `${CENTRES[s.c].name} has everything ${B} needs.`, tone: 'warn' }
     if (o.kind === 'fix' && gapsOpen) return id === '1056' ? { t: 'The beans won’t be ready in time', s: `Ozar’s beans are a week late, and no other centre grows them. Agree another plan with ${B}.`, tone: 'bad' }
       : id === '1055' ? { t: 'Potatoes are 60 kg short', s: 'Sinnar lost 110 kg to rain and now has 140 kg. Choose how to cover the rest by Fri 15 Jan.', tone: 'bad' }
         : { t: `Tomatoes are ${kg(sum(shorts(d, o).map((x) => x.kg)))} short`, s: 'Farah is calling backup farms near Mhasrul. If they can’t cover it by 5 pm, choose another way.', tone: 'bad' }
@@ -63,6 +66,46 @@ export default function OrderPage() {
   }
 
   const start = () => { startCollection(id); toast.success(`Collection started for order ${id}`, { description: `${and(planOf(useApp.getState(), id).jobs.map((j) => `${CENTRES[j.centre].manager} at ${CENTRES[j.centre].name}`))} can now choose farms.` }) }
+  const next = open.includes(item) ? item : open[0]
+  const choose = () => { setAt(next); requestAnimationFrame(() => { const el = document.getElementById('cover'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.querySelector<HTMLElement>('[role=radio]')?.focus({ preventScroll: true }) }) }
+  const useOther = v !== sup && canPlan ? <Button size="sm" onClick={() => { setPlan(id, (x) => { x.c = v; x.picks = {}; x.ask = {} }); setLook(null); setAt(0) }}>Use {nameOf(v)}</Button> : undefined
+  const heading = <div><h2 className="text-xl font-semibold">{now.t}</h2><p className="mt-0.5 max-w-2xl text-muted-foreground">{now.s}</p>
+    {s.ans === 'nopay' && !begun && <Button className="mt-3" onClick={() => payItself(id)}>Pay {inr(p.asked)} and deliver</Button>}
+    {(s.ans === 'day' || s.ans === 'swap') && !s.accepted && !begun && <Button className="mt-3" onClick={() => acceptIdea(id)}>{s.ans === 'day' ? `Accept ${day(s.altDay ?? o.deliver + 3)}` : `Send ${low(s.swap ?? '')} instead`}</Button>}
+  </div>
+  const farms = o.accepted && linesFor(o).length > 0 && <Section title="Farms">{(() => { const L = linesFor(o).filter((f) => f.ans !== 'no'); return <ul className="grid gap-x-10 sm:grid-cols-2">{L.map((f, i) => { const l = loadFor(d, id, f); return <li key={f.farm + f.crop + i} className="flex items-center gap-3 border-b py-3"><Face name={f.farm} /><span className="min-w-0 flex-1"><span className="block font-semibold">{f.farm}</span><span className="block text-sm text-muted-foreground">{f.crop}{f.called ? ', called as a backup' : ''}</span></span><span className="text-right"><span className="block font-semibold">{kg(l ? good(l) : f.kg)}</span><span className={cn('block text-sm', l ? l.bad ? 'text-warn' : 'text-ok' : 'text-muted-foreground')}>{l ? (l.bad ? `${kg(l.bad)} kept apart` : 'Collected') : f.ans === 'yes' ? 'Said yes' : 'Asked'}</span></span></li> })}</ul> })()}</Section>
+  const fine = fineCrops(o, p)
+  // What needs no choice stays on one line. The stock bars open only when Meera wants them.
+  const rest = <div className="border-y">
+    <button type="button" aria-expanded={stock} onClick={() => { setStock(!stock); setLook(null) }} className="press focus-ring flex min-h-13 w-full items-center justify-between gap-4 rounded-md py-3 text-left active:!scale-100"><span>{fine ? <><b className="font-semibold">{cap(fine)}:</b> {CENTRES[sup].name} has enough</> : 'Stock at every centre'}</span><span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">{stock ? 'Hide stock' : 'See stock'}<ChevronDown className={cn('size-4 transition-transform duration-(--dur-base)', stock && 'rotate-180')} /></span></button>
+    <Fold open={stock} className="pb-4"><div className="flex flex-wrap items-center justify-between gap-3"><Segments label="Centres" value={v} onChange={setLook} items={CENTRE_IDS.map((c) => ({ id: c, label: CENTRES[c].name }))} />{useOther}</div><Compare id={id} c={v} used={v === sup} /></Fold>
+  </div>
+  const delivery = <>
+    <h2 className="text-lg font-semibold">Delivery plan</h2>
+    <ul className="divide-y">
+      {(done ? p.parts.slice(0, 1) : q.parts).map((x) => <li key={x.from + x.day} className="flex gap-3 py-3"><div className="min-w-0 flex-1"><p className="font-semibold">{day(x.day)}</p><p className="text-sm text-muted-foreground">{nameOf(x.from)}{x.via ? `, through ${CENTRES[x.via].name}` : x.later ? ', later harvest' : ''}</p><p className="mt-0.5 text-sm">{and(x.items.map((y) => `${kg(y.kg)} ${low(y.crop)}`))}</p></div><Money n={x.cost} className="text-sm" /></li>)}
+      {open.length > 0 && <li className="py-3 text-sm text-bad"><b className="font-semibold">Still missing:</b> {and(open.map((i) => `${kg(p.miss(sup, i))} ${low(o.lines[i].crop)}`))}.</li>}
+      {q.gone.some((x) => !open.includes(x.index)) && <li className={cn('py-3 text-sm', !p.agreed && 'text-bad')}><b className="font-semibold">Not supplied:</b> {and(q.gone.filter((x) => !open.includes(x.index)).map((x) => `${kg(x.kg)} ${low(x.crop)}`))}. {p.agreed ? `${B} agreed.` : `${B} has to agree.`}</li>}
+    </ul>
+  </>
+  const sums = <>
+    <Pair k={money.rejected ? 'Buyer pays, less rejected' : open.length ? 'Buyer pays, so far' : 'Buyer pays, as agreed'} v={<Money n={money.buyer} />} className="py-1.5" />
+    <Pair k="Farmers are paid" v={<span className="inline-flex">−<Money n={money.farm} /></span>} className="py-1.5" />
+    <Pair k="Transport" v={<span className="inline-flex">−<Money n={money.transport} /></span>} className="py-1.5" />
+    <Pair k={`${money.keep < 0 ? 'Co-op loses' : 'Co-op keeps'}${open.length ? ', so far' : ''}`} v={<Money n={Math.abs(money.keep)} />} strong bad={money.keep < 0} className="mt-1 border-t pt-3" />
+    {!done && !open.length && p.plain - p.keep > 0 && <p className="text-sm text-muted-foreground">{inr(p.plain - p.keep)} less than if nothing was missing.</p>}
+    {o.kind === 'choose' && !o.received && !open.length && <Cash id={id} />}
+  </>
+  const asks = canPlan && !waiting && !ready && !s.ans && !open.length && p.change
+  const message = asks && <div className="mt-4 border-t pt-4"><label htmlFor="msg" className="text-sm font-semibold">Message to {B}</label><Textarea id="msg" value={p.message} onChange={(e) => setDraft(id, e.target.value)} className="mt-1.5 min-h-28" /></div>
+  const action = <>
+    {open.length > 0 && <Button size="lg" variant="outline" className="mt-4 w-full" onClick={choose}>Choose a plan for the {low(o.lines[next].crop)}</Button>}
+    {asks && <><Button size="lg" className="mt-4 w-full" onClick={() => { askBuyer(id); toast.success(`Sent to ${B}`, { description: 'Nothing goes to the centres until they answer.' }) }}>Ask {B}</Button><p className="mt-2 text-sm text-muted-foreground">{B} has to agree first. The stock is not set aside yet.</p></>}
+    {canPlan && !waiting && !ready && !s.ans && !open.length && !p.change && (o.kind !== 'fix' || gapsOpen) && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
+    {ready && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
+    {begun && !o.collected && <DoneMark className="mt-3">Collection started {rel(o.started?.day ?? d.day, d.day).toLowerCase()}</DoneMark>}
+    {(waiting || s.ans === 'no' || s.ans === 'nopay' || (s.ans === 'day' && !s.accepted)) && !begun && <Button variant="outline" className="mt-4 w-full" onClick={() => setPlan(id, () => {})}>Change the plan</Button>}
+  </>
   return (
     <Page>
       <PageHead back={{ to: '/co-op/orders', label: 'All orders' }} title={B} badge={<StatusBadge tone={st.tone}>{st.label}</StatusBadge>} sub={<>Order {id}, {o.lines.length > 1 ? `${o.lines.length} items, ` : `${low(o.lines[0].crop)}, `}{kg(orderKg(o))}, delivery {day(o.deliver)}</>}>
@@ -71,48 +114,34 @@ export default function OrderPage() {
       </PageHead>
       <OrderTimeline steps={tl.steps} at={tl.at} className="mb-6 rounded-xl bg-sidebar px-2 pt-4 pb-4 max-sm:px-4" />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-9 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {choosing ? <div className="flex flex-col gap-8">
+        {heading}
+        {farms}
+        <Shortage id={id} at={item} onAt={setAt} />
+        {rest}
+        <Panel className="grid gap-x-12 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div>{delivery}{message}</div>
+          <div className="max-lg:mt-2 max-lg:border-t max-lg:pt-2">{sums}{action}</div>
+        </Panel>
+      </div> : <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-9 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
-          <div><h2 className="text-xl font-semibold">{now.t}</h2><p className="mt-0.5 max-w-2xl text-muted-foreground">{now.s}</p>
-            {s.ans === 'nopay' && !begun && <Button className="mt-3" onClick={() => payItself(id)}>Pay {inr(p.asked)} and deliver</Button>}
-            {(s.ans === 'day' || s.ans === 'swap') && !s.accepted && !begun && <Button className="mt-3" onClick={() => acceptIdea(id)}>{s.ans === 'day' ? `Accept ${day(s.altDay ?? o.deliver + 3)}` : `Send ${low(s.swap ?? '')} instead`}</Button>}
-          </div>
+          {heading}
           {o.rejects.length > 0 && <Rejected id={id} />}
-          {!done && <Section title={o.collected == null ? 'Where it comes from' : 'Where it came from'} action={v !== sup && canPlan ? <Button size="sm" onClick={() => { setPlan(id, (x) => { x.c = v; x.picks = {}; x.ask = {} }); setLook(null) }}>Use {nameOf(v)}</Button> : undefined}>
+          {gapsOpen ? <>
+            <Section title={`What ${B} gets`}>
+              {p.short.length > 1 && <Segments label="Missing items" className="mb-3" value={String(item)} onChange={(x) => setAt(Number(x))} items={p.short.map((i) => ({ id: String(i), label: o.lines[i].crop }))} />}
+              <ShortMap id={id} i={item} className="h-[330px] max-sm:h-[290px]" />
+            </Section>
+            {rest}
+          </> : !done && <Section title={o.collected == null ? 'Where it comes from' : 'Where it came from'} action={useOther}>
             <CentreMap buyer={o.buyer} total={o.lines.length} picked={sup} looking={v} onLook={setLook} cover={p.cover} routes={p.parts.filter((x, i, a) => !x.later && a.findIndex((y) => y.from === x.from) === i).map((x) => ({ from: x.from, via: x.via }))} className="h-[330px] max-sm:h-[230px]" />
             <Compare id={id} c={v} used={v === sup} />
           </Section>}
-          {o.accepted && linesFor(o).length > 0 && <Section title="Farms">{(() => { const L = linesFor(o).filter((f) => f.ans !== 'no'); return <ul className="grid gap-x-10 sm:grid-cols-2">{L.map((f, i) => { const l = loadFor(d, id, f); return <li key={f.farm + f.crop + i} className="flex items-center gap-3 border-b py-3"><Face name={f.farm} /><span className="min-w-0 flex-1"><span className="block font-semibold">{f.farm}</span><span className="block text-sm text-muted-foreground">{f.crop}{f.called ? ', called as a backup' : ''}</span></span><span className="text-right"><span className="block font-semibold">{kg(l ? good(l) : f.kg)}</span><span className={cn('block text-sm', l ? l.bad ? 'text-warn' : 'text-ok' : 'text-muted-foreground')}>{l ? (l.bad ? `${kg(l.bad)} kept apart` : 'Collected') : f.ans === 'yes' ? 'Said yes' : 'Asked'}</span></span></li> })}</ul> })()}</Section>}
-          {gapsOpen && !waiting && !ready && p.short.map((i) => <Gap key={i} id={id} i={i} />)}
+          {farms}
           {begun && <Jobs id={id} />}
         </div>
-
-        <aside className="flex min-w-0 flex-col gap-8">
-          <div className="lg:sticky lg:top-[calc(var(--demo-h)+1.25rem)]">
-            <Panel className="p-5">
-              <h2 className="text-lg font-semibold">Delivery plan</h2>
-              <ul className="divide-y">
-                {(done ? p.parts.slice(0, 1) : p.parts).map((x) => <li key={x.from + x.day} className="flex gap-3 py-3"><div className="min-w-0 flex-1"><p className="font-semibold">{day(x.day)}</p><p className="text-sm text-muted-foreground">{nameOf(x.from)}{x.via ? `, through ${CENTRES[x.via].name}` : x.later ? ', later harvest' : ''}</p><p className="mt-0.5 text-sm">{and(x.items.map((y) => `${kg(y.kg)} ${low(y.crop)}`))}</p></div><Money n={x.cost} className="text-sm" /></li>)}
-                {p.gone.length > 0 && <li className={cn('py-3 text-sm', !p.agreed && 'text-bad')}><b className="font-semibold">Not supplied:</b> {and(p.gone.map((x) => `${kg(x.kg)} ${low(x.crop)}`))}. {p.agreed ? `${B} agreed.` : `${B} has to agree.`}</li>}
-              </ul>
-              <div className="border-t pt-2">
-                <Pair k={m.rejected ? 'Buyer pays, less rejected' : 'Buyer pays, as agreed'} v={<Money n={m.buyer} />} className="py-1.5" />
-                <Pair k="Farmers are paid" v={<span className="inline-flex">−<Money n={m.farm} /></span>} className="py-1.5" />
-                <Pair k="Transport" v={<span className="inline-flex">−<Money n={m.transport} /></span>} className="py-1.5" />
-                <Pair k={m.keep < 0 ? 'Co-op loses' : 'Co-op keeps'} v={<Money n={Math.abs(m.keep)} />} strong bad={m.keep < 0} className="mt-1 border-t pt-3" />
-                {!done && p.plain - p.keep > 0 && <p className="text-sm text-muted-foreground">{inr(p.plain - p.keep)} less than if nothing was missing.</p>}
-              </div>
-              {o.kind === 'choose' && !o.received && <Cash id={id} />}
-              {canPlan && !waiting && !ready && !s.ans && (p.change
-                ? <div className="mt-4 border-t pt-4"><label htmlFor="msg" className="text-sm font-semibold">Message to {B}</label><Textarea id="msg" value={p.message} onChange={(e) => setDraft(id, e.target.value)} className="mt-1.5 min-h-36" /><Button size="lg" className="mt-3 w-full" onClick={() => { askBuyer(id); toast.success(`Sent to ${B}`, { description: 'Nothing goes to the centres until they answer.' }) }}>Ask {B}</Button><p className="mt-2 text-sm text-muted-foreground">{B} has to agree first. The stock is not set aside yet.</p></div>
-                : (o.kind !== 'fix' || gapsOpen) && <div className="mt-4"><Button size="lg" className="w-full" onClick={() => setSure(true)}>Start collection</Button></div>)}
-              {ready && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
-              {begun && !o.collected && <DoneMark className="mt-3">Collection started {rel(o.started?.day ?? d.day, d.day).toLowerCase()}</DoneMark>}
-              {(waiting || s.ans === 'no' || s.ans === 'nopay' || (s.ans === 'day' && !s.accepted)) && !begun && <Button variant="outline" className="mt-4 w-full" onClick={() => setPlan(id, () => {})}>Change the plan</Button>}
-            </Panel>
-          </div>
-        </aside>
-      </div>
+        <aside className="flex min-w-0 flex-col gap-8"><div className="lg:sticky lg:top-[calc(var(--demo-h)+1.25rem)]"><Panel className="p-5">{delivery}<div className="border-t pt-2">{sums}</div>{message}{action}</Panel></div></aside>
+      </div>}
 
       <Talk id={id} />
       <Details open={checks} onClose={() => setChecks(false)} title="What was ordered" sub={`${B}, ${kg(orderKg(o))} in total`} footer={<p className="text-sm text-muted-foreground">Up to {o.lines[0].tol}% small defects is fine. The centre and the collection team use the same list.</p>}>
@@ -133,11 +162,14 @@ export default function OrderPage() {
         <ul className="divide-y">
           {o.lines.map((l, i) => {
             const held = sum(heldBy(d, c, l.crop, w).filter((h) => h.order === id).map((h) => h.kg)), free = p.has(c, i, 'o', c), miss = p.miss(c, i), us = p.usual(c, i)
+            // What was chosen for the missing part fills the rest of the bar
+            const pk = used && miss ? s.picks[i] ?? (begun ? p.pickOf(i) : undefined) : undefined, extra = pk ? sum(Object.values(pk.a)) : 0, from = pk?.m === 'o' ? and(Object.keys(pk.a).filter((k) => pk.a[k] > 0).map((k) => CENTRES[k as CentreId].name)) : ''
+            const word = !miss ? 'Enough' : pk?.m === 'x' || (pk && !extra) ? `${kg(miss)} not sent` : pk ? `${kg(extra)} ${pk.m === 'o' ? `from ${from}` : pk.m === 'l' ? 'later' : 'of cabbage'}` : free ? `${kg(miss)} short` : 'None'
             return (
               <li key={l.crop} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 py-3">
                 <CropImage crop={l.crop} className="size-10" w={96} alt="" />
-                <div className="min-w-0"><div className="flex items-baseline justify-between gap-3"><span className="font-medium">{l.crop}</span><span className="text-sm text-muted-foreground">{kg(Math.min(free, 9999))} {mine && held ? 'before setting aside' : 'free'}, needs {kg(l.kg)}</span></div><span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn('block h-full origin-left rounded-full bg-chart-2 transition-transform duration-(--dur-slow) ease-out', miss && 'bg-chart-4')} style={{ transform: `scaleX(${Math.min(1, free / l.kg)})` }} /></span><p className="mt-1 text-[13px] text-muted-foreground">{us.none ? 'None to send' : `Usually falls ${us.rate}% short, about ${kg(us.kg)}. ${us.covered ? 'The spare covers it.' : 'No spare for this.'}`}</p></div>
-                <span className={cn('w-20 text-right text-sm font-semibold', miss ? 'text-bad' : 'text-ok')}>{miss ? free ? `${kg(miss)} short` : 'None' : 'Enough'}</span>
+                <div className="min-w-0"><div className="flex items-baseline justify-between gap-3"><span className="font-medium">{l.crop}</span><span className="text-sm text-muted-foreground">{kg(Math.min(free, 9999))} {mine && held ? 'before setting aside' : 'free'}, needs {kg(l.kg)}</span></div><span className="relative mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">{extra > 0 && <span className="absolute inset-0 origin-left bg-chart-2/45" style={{ transform: `scaleX(${Math.min(1, (l.kg - miss + extra) / l.kg)})` }} />}<span className={cn('absolute inset-0 origin-left rounded-full bg-chart-2 transition-transform duration-(--dur-slow) ease-out', miss && !pk && 'bg-chart-4')} style={{ transform: `scaleX(${Math.min(1, free / l.kg)})` }} /></span><p className="mt-1 text-[13px] text-muted-foreground">{us.none ? 'None to send' : `Usually falls ${us.rate}% short, about ${kg(us.kg)}. ${us.covered ? 'The spare covers it.' : 'No spare for this.'}`}</p></div>
+                <span className={cn('w-24 text-right text-sm font-semibold', !miss || extra ? 'text-ok' : pk ? 'text-muted-foreground' : 'text-bad')}>{word}</span>
               </li>
             )
           })}
@@ -146,52 +178,6 @@ export default function OrderPage() {
       </div>
     )
   }
-}
-
-/** One missing item: how to cover it, from where, and who pays. */
-function Gap({ id, i }: { id: string; i: number }) {
-  const d = useApp(), o = d.orders[id], p = planOf(d, id), s = o.plan, l = o.lines[i], c = s.c, B = buyerOf(o)
-  const need = p.miss(c, i), got = l.kg - need, pick = p.pickOf(i), rec = p.best(c, i), sub = id === '1042' ? null : id === '1056' ? { name: 'cabbage', price: 18, farm: 12 } : null
-  const put = (m: Mode, a: Record<string, number>) => setPlan(id, (x) => { if (m !== p.pickOf(i).m) x.ask[i] = null; x.picks[i] = { m, a } })
-  const opt = (m: Mode, title: string, why: string) => {
-    const a = m === pick.m ? pick.a : p.fill(c, i, m), src = p.sources(c, i, m), off = m !== 'x' && !src.length, n = sum(Object.values(a)), used = Object.keys(a).filter((k) => a[k] > 0)
-    const cost = m === 'o' ? sum(used.map((k) => p.cost(k as CentreId))) : m === 'l' ? used.length * p.cost(c) : m === 'b' ? p.subCost : 0
-    const keep = n * (m === 'b' && sub ? sub.price - sub.farm : l.price - l.farm) - cost
-    const when = m === 'l' && used.length ? (got ? `${kg(got)} on ${day(o.deliver)}, the rest by ${day(p.slotDay[used.at(-1)!])}` : `All by ${day(p.slotDay[used.at(-1)!])}`) : got + n ? `${got + n >= l.kg ? 'All' : ''} ${kg(got + n)} on ${day(o.deliver)}` : 'Nothing to send'
-    return (
-      <Choice key={m} on={pick.m === m && !off} disabled={off} onPick={() => put(m, a)} title={title} tag={rec === m && !off ? 'Recommended' : undefined} note={off ? (m === 'l' ? `${nameOf(c)} has none coming in the next two weeks.` : 'No other centre has any free.') : why}>
-        {!off && <span className="mt-2 flex flex-wrap gap-x-5 gap-y-0.5 text-sm"><span>{when.trim()}</span><span>{cost ? `${inr(cost)} transport` : 'No extra transport'}</span>{n > 0 && <span className={cn('font-semibold', keep < 0 ? 'text-bad' : 'text-ok')}>{keep < 0 ? `Loses ${inr(-keep)}` : `Co-op keeps ${inr(keep)}`}</span>}</span>}
-      </Choice>
-    )
-  }
-  const left = need - sum(Object.values(pick.a)), share = p.share(i), ask = p.askOf(i)
-  return (
-    <Section title={`${l.crop}: ${kg(need)} missing`} sub={`${nameOf(c)} has ${got ? `${got} of the ${kg(l.kg)}` : 'none'}.`}>
-      <div className="flex flex-col gap-2.5" role="radiogroup" aria-label={`Cover the missing ${low(l.crop)}`}>
-        {opt('o', 'Bring from another centre', `${B} gets it on the day it asked for.`)}
-        {opt('l', got ? 'Deliver part later' : 'Deliver later', `${nameOf(c)} has more soon, but ${B} must agree to wait.`)}
-        {sub && opt('b', 'Offer a substitute', `It arrives on time, but ${B} must agree to ${sub.name}.`)}
-        {opt('x', got ? 'Send less' : 'Leave it out', got ? `No extra trip, but ${B} must agree to less.` : `${B} must agree to go without it.`)}
-      </div>
-      <Fold open={pick.m === 'o' || pick.m === 'l'} className="pt-4">
-        <ul className="divide-y">
-          {p.sources(c, i, pick.m).map((k) => {
-            const h = p.has(c, i, pick.m, k), a = pick.a[k] ?? 0
-            return <li key={k} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5"><div><p className="font-medium">{pick.m === 'o' ? nameOf(k as CentreId) : `${nameOf(c)}, ${day(p.slotDay[k])}`}</p><p className="text-sm text-muted-foreground">{pick.m === 'o' ? `${kg(h)} free, ${BUYERS[o.buyer].dist[k as CentreId].km} km, ${inr(p.cost(k as CentreId))}` : `${kg(h)} more, harvest ${p.slotRange[k]}, ${inr(p.cost(c))}`}</p></div><KgStepper value={a} max={Math.min(h, a + Math.max(0, left))} label={pick.m === 'o' ? nameOf(k as CentreId) : day(p.slotDay[k])} onChange={(n) => put(pick.m, { ...pick.a, [k]: n })} /></li>
-          })}
-        </ul>
-        {left > 0 && <Note tone="warn" className="mt-2">{kg(left)} is still not covered. {B} would have to agree to go without it.</Note>}
-      </Fold>
-      <Fold open={share > 0} className="pt-4">
-        <p className="mb-2 font-semibold">This costs {inr(share)} more. Who pays?</p>
-        <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Who pays the extra cost">
-          <Choice on={!ask} onPick={() => setPlan(id, (x) => { x.ask[i] = null })} title="The co-op pays it" note={`${own(B)} price stays as agreed.`} />
-          <Choice on={!!ask} onPick={() => setPlan(id, (x) => { x.ask[i] = ask || share })} title={`Ask ${B} to pay`} note={`${B} has to agree first.`} />
-        </div>
-        <Fold open={!!ask} className="pt-3"><div className="flex flex-wrap items-center gap-3"><KgStepper unit="₹" step={20} min={20} max={share} value={ask || share} label="Extra to ask for" onChange={(n) => setPlan(id, (x) => { x.ask[i] = n })} /><span className="text-sm text-muted-foreground">{ask < share ? `The co-op pays the other ${inr(share - ask)}.` : 'This covers the whole extra cost.'}</span></div></Fold>
-      </Fold>
-    </Section>
-  )
 }
 
 function Cash({ id }: { id: string }) {

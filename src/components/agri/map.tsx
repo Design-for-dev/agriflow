@@ -1,6 +1,7 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { BUYERS, CENTRES, CENTRE_IDS, type BuyerId, type CentreId } from '@/data/story'
-import { move, draw } from '@/lib/motion'
+import { arrive, draw, move, quick } from '@/lib/motion'
+import { kg, low } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, k = 0.13; return `M${a.x} ${a.y} Q${mx - dy * k} ${my + dx * k} ${b.x} ${b.y}` }
@@ -35,6 +36,41 @@ export function CentreMap({ buyer, routes, picked, looking, cover, total, onLook
           </button>
         )
       })}
+    </div>
+  )
+}
+
+export interface Arrival { t: string; n: number; tone?: 'add' | 'miss' | 'gone' }
+const ROW = { add: 'bg-ok-soft text-ok', miss: 'bg-bad-soft text-bad', gone: 'bg-muted text-muted-foreground' }
+/** Where the road meets the buyer's card, and which way the card grows from there. Keeps it clear of the centres. */
+const CARD: Record<BuyerId, { x: number; y: number; left?: number; shift: string }> = {
+  amart: { x: 330, y: 232, shift: 'translateX(-60%)' }, fresh: { x: 600, y: 222, shift: 'translateX(-50%)' },
+  hill: { x: 490, y: 362, shift: 'translate(-100%, -50%)' }, valley: { x: 760, y: 222, left: 885, shift: 'translateX(-100%)' },
+}
+/** One missing crop: which centres send it, and what the buyer gets and when. Every choice changes the buyer's card. */
+export function CoverMap({ buyer, crop, main, sends, free, rows, direct, onPick, className }: {
+  buyer: BuyerId; /** What the buyer gets, in the card's heading */ crop: string; main: CentreId; sends: Partial<Record<CentreId, number>>; free: (c: CentreId) => number; rows: Arrival[]
+  /** The other centre drives to the buyer itself, not through the main centre */ direct?: boolean; onPick?: (c: CentreId) => void; className?: string
+}) {
+  const at = CARD[buyer], from = CENTRE_IDS.filter((c) => c !== main && (sends[c] ?? 0) > 0), passes = from.length > 0 && !direct
+  return (
+    <div className={cn('relative overflow-hidden rounded-xl bg-map', className)}>
+      <svg viewBox="0 0 900 430" preserveAspectRatio="none" className="block h-full w-full" aria-hidden>
+        <Land />
+        {sends[main] || passes ? <path d={curve(CENTRES[main], at)} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" /> : <path d={curve(CENTRES[main], at)} fill="none" stroke="var(--map-idle)" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" />}
+        <AnimatePresence>{from.map((c) => <motion.path key={c + main + !!direct} d={curve(CENTRES[c], direct ? at : CENTRES[main])} fill="none" stroke="var(--primary)" strokeWidth="4.5" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} exit={{ opacity: 0, transition: quick }} transition={draw} />)}</AnimatePresence>
+      </svg>
+      {CENTRE_IDS.map((c) => {
+        const x = CENTRES[c], n = sends[c] ?? 0, has = free(c), can = !!onPick && c !== main && has > 0
+        const look = cn('absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card px-2.5 py-1.5 text-left leading-tight whitespace-nowrap shadow-sm max-sm:px-2 max-sm:py-1', n ? 'border-primary bg-primary text-primary-foreground' : c === main && passes ? 'border-primary' : !has && 'shadow-none')
+        const text = <><span className={cn('block text-[13px] font-semibold', !n && !has && !(c === main && passes) && 'text-muted-foreground')}>{x.name}</span><span className={cn('block text-xs', n ? 'text-white/90' : 'text-muted-foreground')}>{n ? `Sends ${kg(n)}` : has ? `${kg(has)} free` : c === main && passes ? 'Main centre' : 'None free'}</span></>
+        const style = { left: `${x.x / 9}%`, top: `${x.y / 4.3}%` }
+        return can ? <button key={c} type="button" onClick={() => onPick(c)} aria-pressed={n > 0} aria-label={`Bring ${low(crop)} from ${x.name} centre, ${kg(has)} free`} style={style} className={cn('press focus-ring hover:border-ring active:!scale-100', look)}>{text}</button> : <span key={c} style={style} className={look}>{text}</span>
+      })}
+      <div aria-live="polite" className="absolute overflow-hidden rounded-xl border-2 border-deep bg-card text-[13px] shadow-sm max-sm:text-xs" style={{ left: `${(at.left ?? at.x) / 9}%`, top: `${at.y / 4.3}%`, transform: at.shift }}>
+        <p className="bg-deep px-3 py-1.5 leading-tight font-semibold whitespace-nowrap text-white">{BUYERS[buyer].name} gets {low(crop)}</p>
+        <ul className="divide-y">{rows.map((r) => <motion.li key={r.t + r.n + r.tone} variants={arrive} initial="from" animate="to" className={cn('flex justify-between gap-5 px-3 py-1.5 leading-tight font-semibold whitespace-nowrap', r.tone && ROW[r.tone])}><span>{r.t}</span><span>{kg(r.n)}</span></motion.li>)}</ul>
+      </div>
     </div>
   )
 }

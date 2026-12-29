@@ -4,7 +4,7 @@ const save = async (n) => { await h.wait(400); fs.writeFileSync(`state/${n}.json
 const photos = async () => { while (await p.locator('button:has-text("Take photo"):visible').count()) { await p.locator('button:has-text("Take photo"):visible').first().click(); await h.wait(60) } }
 if (W === 'A') {
   await s('a1', async () => { await h.go('/buyer/delivery'); await h.click('Place order'); await h.wait(500) })
-  await s('a2', async () => { await h.go('/co-op/orders/1054'); await h.exact('Start collection'); await h.dialog('Start collection') })
+  await s('a2', async () => { await h.go('/co-op/orders/1054'); await h.click('Bring from another centre'); await h.exact('Start collection'); await h.dialog('Start collection') })
   await s('a3', async () => { await h.go('/centre/requests/1054'); await h.click('Accept and ask farms'); await h.wait(9000) })
   await s('a4', async () => { for (let i = 0; i < 4; i++) { if (!(await p.locator('button:text-is("Call"):visible').count())) break; await h.exact('Call', 0); await h.dialog('Yes,') } })
   await s('a5', async () => { await h.go('/staff'); await h.day('Thu 21 Jan') })
