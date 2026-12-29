@@ -8,6 +8,7 @@ import { ScrollTop } from '@/components/agri/shell'
 import { useIsMobile } from '@/hooks/use-mobile'
 import Landing from '@/screens/start/Landing'
 
+const Presentation = lazy(() => import('@/presentation'))
 const SignIn = lazy(() => import('@/screens/start/SignIn'))
 const Coop = lazy(() => import('@/screens/coop'))
 const CoopHome = lazy(() => import('@/screens/coop/Home'))
@@ -79,6 +80,7 @@ export default function App() {
           <Suspense fallback={<div className="min-h-[60vh]" />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/presentation" element={<Presentation />} />
               <Route path="/sign-in/:role" element={<SignIn />} />
               <Route path="/co-op" element={<Coop />}><Route index element={<CoopHome />} /><Route path="orders" element={<CoopOrders />} /><Route path="orders/:id" element={<CoopOrder />} /><Route path="orders/:id/money" element={<OrderMoney />} /><Route path="buyers" element={<Buyers />} /><Route path="supply" element={<Supply />} /><Route path="supply/short" element={<Shortfall />} /><Route path="supply/:crop" element={<PlanCrop />} /><Route path="harvests" element={<Harvests />} /><Route path="money" element={<CoopMoney />} /><Route path="loans" element={<Loans />} /><Route path="people" element={<People />} /><Route path="lower-price" element={<LowPrice />} /><Route path="questions" element={<Questions />} /></Route>
               <Route path="/centre" element={<Centre />}><Route index element={<CentreHome />} /><Route path="requests" element={<Requests />} /><Route path="requests/:id" element={<Request />} /><Route path="requests/:id/short" element={<Shortage />} /><Route path="requests/:id/share" element={<Split />} /><Route path="trips" element={<Trips />} /><Route path="chat" element={<CentreChat />} /><Route path="calendar" element={<HarvestCalendar />} /><Route path="planting" element={<Planting />} /><Route path="crops/:k" element={<CropCheck />} /><Route path="stock" element={<Stock />} /><Route path="quality" element={<Checks />} /><Route path="rejections" element={<Rejections />} /><Route path="disputes" element={<Disputes />} /></Route>
