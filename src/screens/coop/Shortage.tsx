@@ -1,13 +1,16 @@
 import { useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CENTRES, CENTRE_IDS, type CentreId } from '@/data/story'
-import { and, day, inr, kg, low, sum } from '@/lib/format'
+import { BUYERS, CENTRES, CENTRE_IDS, type CentreId } from '@/data/story'
+import { and, cap, day, inr, kg, low, sum } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { plan, type Mode, type Pick, type Plan } from '@/lib/planner'
 import type { Data, Order } from '@/store/types'
 import { setPlan, useApp } from '@/store/store'
 import { buyerOf, planOf, sheet } from '@/store/derive'
-import { Choice, Fold, KgStepper, Note, Segments } from '@/components/agri/bits'
-import { CoverMap, type Arrival } from '@/components/agri/map'
+import { Choice, CropImage, DoneMark, Fold, KgStepper, Note, Segments } from '@/components/agri/bits'
+import { OrderMap, type CardRow } from '@/components/agri/map'
+import { Details } from '@/components/agri/panels'
 
 /** Missing items nobody has decided about yet. The planner has a suggestion for each, but Meera has to choose. */
 export const undecided = (o: Order, p: Plan) => p.short.filter((i) => !o.plan.picks[i])
@@ -17,44 +20,157 @@ export function planSoFar(d: Data, o: Order, as: Record<number, Pick> = {}): Pla
   return plan(sheet(d, o), { ...o.plan, picks: { ...o.plan.picks, ...none, ...as } })
 }
 
-/** The map for one missing item. Without `live` it only shows what was chosen. */
-export function ShortMap({ id, i, live, className }: { id: string; i: number; live?: boolean; className?: string }) {
-  const d = useApp(), o = d.orders[id], p = planOf(d, id), c = o.plan.c, l = o.lines[i], need = p.miss(c, i), got = l.kg - need, pick = o.plan.picks[i] ?? (live ? null : p.pickOf(i))
-  const a = pick?.a ?? {}, m = pick?.m, n = sum(Object.values(a)), left = need - n, on = day(o.deliver), sends: Partial<Record<CentreId, number>> = {}, rows: Arrival[] = []
-  if (got || m === 'l') sends[c] = got + (m === 'l' ? n : 0)
-  if (m === 'o') CENTRE_IDS.forEach((k) => { if (a[k] > 0) sends[k] = a[k] })
-  if (m === 'b' && n) sends[sheet(d, o).sub!.centre] = n
-  const now = got + (m === 'o' ? n : 0)
-  if (now) rows.push({ t: on, n: now, tone: m === 'o' && n ? 'add' : undefined })
-  if (m === 'l') (['l1', 'l2'] as const).forEach((k) => { if (a[k] > 0) rows.push({ t: day(p.slotDay[k]), n: a[k], tone: 'add' }) })
-  if (m === 'b' && n) rows.push({ t: on, n, tone: 'add' })
-  if (left) rows.push(pick ? { t: 'Not sent', n: left, tone: 'gone' } : { t: 'Missing', n: left, tone: 'miss' })
-  const tap = (k: CentreId) => {
-    if (m === 'o' && a[k] > 0) { const rest = Object.fromEntries(Object.entries(a).filter(([x, v]) => x !== k && v > 0)); return choose(id, i, Object.keys(rest).length ? 'o' : null, rest) }
-    const next: Record<string, number> = { [k]: Math.min(need, p.has(c, i, 'o', k)) }
-    let r = need - next[k]
-    if (m === 'o') Object.entries(a).forEach(([x, v]) => { const q = Math.min(r, v); if (q > 0) { next[x] = q; r -= q } })
-    choose(id, i, 'o', next)
+/** A new order has no main centre until Meera picks one. Orders that already run have had one all along. */
+export const hasMain = (o: Order) => o.kind !== 'choose' || !!o.plan.main || !!o.plan.sent || (Object.keys(o.plan.picks).length > 0 && o.plan.main !== false)
+const total = (a: Record<string, number>) => sum(Object.values(a))
+const short = (crop: string) => low(crop.split(' ').at(-1)!)
+const names = (a: Record<string, number>, not?: string) => and(Object.keys(a).filter((k) => a[k] > 0 && k !== not).map((k) => CENTRES[k as CentreId].name))
+
+/** Everything the map, the list and the centre panel need to know about the order as chosen so far. */
+function reach(d: Data, o: Order) {
+  const p = planOf(d, o.id), c = o.plan.c, main = hasMain(o) ? c : null, n = o.lines.length
+  const free = (k: CentreId, i: number) => p.has(c, i, 'o', k)
+  const from = (i: number) => (o.plan.picks[i]?.m === 'o' ? o.plan.picks[i].a : {})
+  /** What the main centre can't give. Without one, that is all of it. */
+  const need = (i: number) => (main ? p.miss(c, i) : o.lines[i].kg)
+  /** Nobody has said yet how this part is covered */
+  const open = (i: number) => (main ? (o.plan.picks[i] ? 0 : p.miss(c, i)) : o.lines[i].kg - total(from(i)))
+  const covers = (k: CentreId) => o.lines.filter((l, i) => free(k, i) >= l.kg).length
+  const lacks = o.lines.map((_, i) => i).filter((i) => main && p.short.includes(i))
+  const brings: Partial<Record<CentreId, number>> = {}
+  o.lines.forEach((_, i) => { const x = o.plan.picks[i]; if (x?.m === 'o') Object.entries(x.a).forEach(([k, v]) => { if (v > 0) brings[k as CentreId] = (brings[k as CentreId] ?? 0) + v }); if (x?.m === 'b' && total(x.a)) { const k = sheet(d, o).sub!.centre; brings[k] = (brings[k] ?? 0) + total(x.a) } })
+  if (main) brings[main] = sum(p.base) + sum(p.short.map((i) => (o.plan.picks[i]?.m === 'l' ? total(o.plan.picks[i].a) : 0)))
+  const note = (k: CentreId) => {
+    if (k === main) return 'Main centre'
+    if (brings[k]) return `Brings ${kg(brings[k]!)}`
+    if (n === 1) return free(k, 0) ? `${kg(free(k, 0))} free` : 'None free'
+    // First what is still missing. After that, what could be swapped.
+    const miss = lacks.filter((i) => open(i) > 0), about = miss.length ? miss : lacks, l = o.lines[about[0]]
+    if (about.length === 1) return free(k, about[0]) ? `${kg(free(k, about[0]))} ${short(l.crop)}` : `No ${short(l.crop)}`
+    return miss.length ? `${miss.filter((i) => free(k, i) > 0).length} of ${miss.length} needed` : `${covers(k)} of ${n} items`
   }
-  return <CoverMap buyer={o.buyer} crop={m === 'b' && n ? 'cabbage' : l.crop} main={c} sends={sends} free={(k) => p.has(c, i, 'o', k)} rows={rows} direct={m === 'b' || !sum(p.base)} onPick={live ? tap : undefined} className={className} />
+  return { p, main, n, free, from, need, open, covers, brings, note }
+}
+
+/** The buyer's card: what is missing until everything has a plan, then what arrives and when. */
+function card(d: Data, o: Order): { title: string; rows: CardRow[] } {
+  const { p, main, need, open, from } = reach(d, o), B = buyerOf(o), L = o.lines
+  if (!main || L.some((_, i) => open(i) > 0)) return { title: `${B} is missing`, rows: L.flatMap((l, i): CardRow[] => {
+    const left = open(i), x = o.plan.picks[i]
+    if (left > 0) return [{ t: l.crop, v: kg(left), tone: 'miss' }]
+    if (!need(i) || !x) return []
+    return [x.m === 'o' ? { t: l.crop, v: `from ${names(x.a)}`, tone: 'add' } : x.m === 'l' ? { t: l.crop, v: 'later', tone: 'add' } : x.m === 'b' ? { t: l.crop, v: 'cabbage instead', tone: 'add' } : { t: l.crop, v: 'not sent', tone: 'gone' }]
+  }).sort((a, b) => Number(b.tone === 'miss') - Number(a.tone === 'miss')) }
+  const some = (l: { crop: string; kg: number }[]) => (L.length > 1 || l[0]?.crop === 'cabbage') && l.length === 1 ? `${kg(l[0].kg)} ${short(l[0].crop)}` : kg(sum(l.map((x) => x.kg)))
+  const now = p.parts.filter((x) => !x.later).flatMap((x) => x.items), all = !p.changed.length, rows: CardRow[] = []
+  if (now.length) rows.push({ t: day(o.deliver), v: some(now), tone: all || L.some((_, i) => total(from(i)) > 0 || o.plan.picks[i]?.m === 'b') ? 'add' : undefined })
+  p.parts.filter((x) => x.later).forEach((x) => rows.push({ t: day(x.day), v: some(x.items), tone: 'add' }))
+  p.gone.forEach((x) => rows.push({ t: 'Not sent', v: some([x]), tone: 'gone' }))
+  return { title: all ? `${B} gets everything` : `${B} gets`, rows }
+}
+export function PlanMap({ id, looking, onOpen, className }: { id: string; looking?: CentreId | null; onOpen?: (c: CentreId) => void; className?: string }) {
+  const d = useApp(), o = d.orders[id], { p, main, brings, note } = reach(d, o)
+  return <OrderMap buyer={o.buyer} {...card(d, o)} main={main} brings={brings} direct={!sum(p.base)} note={note} looking={looking} onOpen={onOpen} className={className} />
 }
 
 const choose = (id: string, i: number, m: Mode | null, a: Record<string, number> = {}) => setPlan(id, (x) => {
   if (x.picks[i]?.m !== m) x.ask[i] = null
-  if (m) x.picks[i] = { m, a }; else delete x.picks[i]
+  if (m) x.picks[i] = { m, a }; else { delete x.picks[i]; delete x.cap?.[i] }
+})
+/** Makes a centre the main one. What was already picked from other centres stays when the first main centre is chosen. */
+const setMain = (id: string, k: CentreId) => setPlan(id, (x, o) => {
+  const first = !hasMain(o), free = o.lines.map((_, i) => planOf(useApp.getState(), id).has(x.c, i, 'o', k))
+  o.lines.forEach((l, i) => {
+    const a = Object.fromEntries(Object.entries(x.picks[i]?.a ?? {}).filter(([c, v]) => c !== k && v > 0)), n = total(a), keep = first && x.picks[i]?.m === 'o' && n > 0 && Math.min(free[i], l.kg - n) + n >= l.kg
+    if (keep) { x.picks[i] = { m: 'o', a }; x.cap = { ...x.cap, [i]: l.kg - n } } else { delete x.picks[i]; delete x.cap?.[i] }
+  })
+  x.c = k; x.main = true; x.ask = {}
+})
+const noMain = (id: string) => setPlan(id, (x, o) => { x.c = o.centre; x.main = false; x.picks = {}; x.cap = {}; x.ask = {} })
+/** Brings items from a centre that is not the main one. More from here means less from the others. */
+const bring = (id: string, k: CentreId, want: Record<number, number>, need: (i: number) => number) => setPlan(id, (x, o) => {
+  const main = hasMain(o)
+  Object.entries(want).forEach(([key, v]) => {
+    const i = Number(key), old = x.picks[i]?.m === 'o' ? x.picks[i].a : {}, a: Record<string, number> = { [k]: v }
+    let r = need(i) - v
+    Object.entries(old).forEach(([c, q]) => { const y = c === k ? 0 : Math.min(r, q); if (y > 0) { a[c] = y; r -= y } })
+    if (!v && !old[k]) return
+    if (!total(a)) { delete x.picks[i]; delete x.cap?.[i]; return }
+    if (x.picks[i]?.m !== 'o') x.ask[i] = null
+    x.picks[i] = { m: 'o', a }
+    if (!main || x.cap?.[i] != null) x.cap = { ...x.cap, [i]: o.lines[i].kg - total(a) }
+  })
+  if (!main) x.main = false
 })
 
-/** The map beside the ways to cover what is missing. Each choice shows on the map at once. */
-export function Shortage({ id, at, onAt }: { id: string; at: number; onAt: (i: number) => void }) {
-  const d = useApp(), o = d.orders[id], p = planOf(d, id)
+/** The map beside what Meera decides next: first the main centre, then each missing item. */
+export function Shortage({ id, at, onAt, onOpen, looking }: { id: string; at: number | undefined; onAt: (i: number) => void; onOpen: (c: CentreId) => void; looking: CentreId | null }) {
+  const d = useApp(), o = d.orders[id], p = planOf(d, id), main = hasMain(o)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="sticky top-[calc(var(--demo-h)+3.5rem)] z-10 -mx-5 bg-background px-5 py-2 md:top-(--demo-h) md:mx-0 md:px-0 lg:top-[calc(var(--demo-h)+1.25rem)] lg:py-0"><ShortMap id={id} i={at} live className="h-[290px] sm:h-[360px] lg:h-[470px]" /></div>
+      <div className="sticky top-[calc(var(--demo-h)+3.5rem)] z-10 -mx-5 bg-background px-5 py-2 md:top-(--demo-h) md:mx-0 md:px-0 lg:top-[calc(var(--demo-h)+1.25rem)] lg:py-0"><PlanMap id={id} looking={looking} onOpen={onOpen} className="h-[330px] sm:h-[380px] lg:h-[470px]" /></div>
       <div id="cover" className="min-w-0 scroll-mt-24">
-        {p.short.length > 1 && <Segments label="Missing items" className="mb-4" value={String(at)} onChange={(v) => onAt(Number(v))} items={p.short.map((i) => ({ id: String(i), label: o.lines[i].crop }))} />}
-        <Ways key={at} id={id} i={at} />
+        {!main || at == null ? <Centres id={id} onOpen={onOpen} /> : <>
+          {p.short.length > 1 && <Segments label="Missing items" className="mb-4" value={String(at)} onChange={(v) => onAt(Number(v))} items={p.short.map((i) => ({ id: String(i), label: o.lines[i].crop }))} />}
+          <Ways key={at} id={id} i={at} />
+        </>}
       </div>
     </div>
+  )
+}
+
+/** The same centres as on the map, as a list: the one that covers most comes first. */
+function Centres({ id, onOpen }: { id: string; onOpen: (c: CentreId) => void }) {
+  const d = useApp(), o = d.orders[id], { main, n, covers, free, brings } = reach(d, o), far = BUYERS[o.buyer].dist
+  const list = [...CENTRE_IDS].sort((a, b) => Number(b === main) - Number(a === main) || covers(b) - covers(a) || far[a].km - far[b].km)
+  return (
+    <section>
+      <h2 className="text-lg leading-snug font-semibold">Centres</h2>
+      <ul className="mt-2 divide-y border-y">{list.map((k) => {
+        const has = o.lines.filter((l, i) => free(k, i) >= l.kg).map((l) => low(l.crop))
+        return <li key={k}><button type="button" aria-haspopup="dialog" onClick={() => onOpen(k)} className="press focus-ring flex min-h-16 w-full items-center gap-3 rounded-md py-3 text-left hover:bg-muted/60 active:!scale-100">
+          <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-x-2 font-semibold">{CENTRES[k].name}{k === main ? <Tag>Main centre</Tag> : brings[k] ? <Tag>Brings {kg(brings[k]!)}</Tag> : !main && k === o.centre && <Tag>Recommended</Tag>}</span><span className="block text-sm text-muted-foreground">{has.length ? cap(and(has)) : 'Not enough of any item'}</span></span>
+          <span className="text-right text-sm"><span className="block font-semibold">{covers(k)} of {n} items</span><span className="block text-muted-foreground">{far[k].km} km</span></span><ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        </button></li>
+      })}</ul>
+    </section>
+  )
+}
+const Tag = ({ children }: { children: ReactNode }) => <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">{children}</span>
+
+/** One centre: what it can send for this order, and the two ways to use it. */
+export function CentrePanel({ id, k, live, note, onClose }: { id: string; k: CentreId | null; live: boolean; note?: ReactNode; onClose: () => void }) {
+  // Keeps the last centre on screen while the panel slides away
+  const [seen, setSeen] = useState<{ k: CentreId; open: boolean; n: number }>({ k: 'n', open: false, n: 0 })
+  if (k ? k !== seen.k || !seen.open : seen.open) setSeen(k ? { k, open: true, n: seen.n + 1 } : { ...seen, open: false })
+  return <Inside key={seen.n} id={id} k={seen.k} open={!!k} live={live} note={note} onClose={onClose} />
+}
+function Inside({ id, k, open, live, note, onClose }: { id: string; k: CentreId; open: boolean; live: boolean; note?: ReactNode; onClose: () => void }) {
+  const d = useApp(), o = d.orders[id], R = reach(d, o), { p, main, free, from, need } = R, B = buyerOf(o), far = BUYERS[o.buyer].dist[k], here = CENTRES[k].name
+  const [set, setSet] = useState<Record<number, number>>({})
+  const rows = o.lines.map((l, i) => ({ l, i, has: free(k, i) })), gives = rows.filter((x) => x.has > 0), none = rows.filter((x) => !x.has).map((x) => low(x.l.crop))
+  const fit = live && k !== main ? gives.filter((x) => need(x.i) > 0) : [], rest = gives.filter((x) => !fit.includes(x)), now = (i: number) => from(i)[k] ?? 0
+  const some = fit.some((x) => now(x.i) > 0), amount = (i: number, has: number) => set[i] ?? (some ? now(i) : Math.min(has, need(i))), sums = sum(fit.map((x) => amount(x.i, x.has)))
+  const same = some && fit.every((x) => amount(x.i, x.has) === now(x.i))
+  const row = (x: (typeof rows)[number], end: ReactNode, sub: ReactNode) => <li key={x.i} className="flex items-center gap-3.5 py-3.5"><CropImage crop={x.l.crop} className="size-12" w={112} alt="" /><span className="min-w-0 flex-1"><span className="block font-semibold">{x.l.crop}</span><span className="block text-sm text-muted-foreground">{sub}</span></span>{end}</li>
+  return (
+    <Details open={open} onClose={onClose} title={`${here} centre`} sub={`${far.km} km to ${B}, ${far.min} by van`} footer={!live ? undefined : k === main
+      ? <div className="flex w-full items-center justify-between gap-3"><DoneMark>Main centre</DoneMark>{o.kind === 'choose' && <Button variant="outline" onClick={() => { noMain(id); onClose() }}>Remove</Button>}</div>
+      : <div className="grid w-full gap-2.5">
+        <Button size="lg" variant={main ? 'outline' : 'default'} disabled={!gives.length} onClick={() => { setMain(id, k); onClose() }}>Use as main centre</Button>
+        <Button size="lg" variant={main ? 'default' : 'outline'} disabled={!fit.length || same || (!sums && !some)} onClick={() => { bring(id, k, Object.fromEntries(fit.map((x) => [x.i, amount(x.i, x.has)])), need); onClose() }}>{same ? `Bringing ${kg(sums)}` : sums ? `Bring ${kg(sums)} from here` : some ? 'Bring nothing from here' : 'Bring items from here'}</Button>
+      </div>}>
+      {fit.length > 0 && <section><h3 className="font-semibold">{main ? `${B} is missing` : 'Can send'}</h3><ul className="divide-y">{fit.map((x) => {
+        const others = names(from(x.i), k), n = amount(x.i, x.has)
+        return row(x, <KgStepper size="sm" value={n} max={Math.min(x.has, need(x.i))} label={x.l.crop} onChange={(v) => setSet({ ...Object.fromEntries(fit.map((y) => [y.i, amount(y.i, y.has)])), [x.i]: v })} />, <>{kg(x.has)} free, needs {kg(need(x.i))}{others && <span className="block">{others} brings it now</span>}</>)
+      })}</ul></section>}
+      {rest.length > 0 && <section className={cn(fit.length > 0 && 'mt-5 border-t pt-5')}><h3 className="font-semibold">{fit.length ? 'Also has' : 'Can send'}</h3><ul className="divide-y">{rest.map((x) => {
+        const us = p.usual(k, x.i), gap = x.l.kg - x.has
+        return row(x, <span className={cn('text-right text-sm font-semibold', gap > 0 ? 'text-bad' : 'text-ok')}>{gap > 0 ? `${kg(gap)} short` : 'Enough'}</span>, <>{kg(x.has)} free, needs {kg(x.l.kg)}{!us.covered && us.kg > 0 && <span className="block">Often comes about {kg(us.kg)} short</span>}</>)
+      })}</ul></section>}
+      {none.length > 0 && <p className={cn('text-muted-foreground', gives.length > 0 && 'mt-2 border-t pt-4')}>{gives.length ? `No ${none.length > 1 ? none.slice(0, -1).join(', ') + ' or ' + none.at(-1) : none[0]} free.` : 'It has none of these items free that week.'}</p>}
+      {note && <p className="mt-4 text-sm text-muted-foreground">{note}</p>}
+    </Details>
   )
 }
 
@@ -77,7 +193,7 @@ function Ways({ id, i }: { id: string; i: number }) {
       </div>
     )
   }
-  const left = pick ? need - sum(Object.values(pick.a)) : 0, share = pick ? soFar.share(i) : 0, ask = pick ? soFar.askOf(i) : 0
+  const left = pick ? need - total(pick.a) : 0, share = pick ? soFar.share(i) : 0, ask = pick ? soFar.askOf(i) : 0
   // More from one place means less from another, so a plus never has to wait for a minus
   const shift = (a: Record<string, number>, k: string, v: number) => {
     const next = { ...a, [k]: v }; let over = sum(Object.values(next)) - need
@@ -95,6 +211,9 @@ function Ways({ id, i }: { id: string; i: number }) {
       </ul>
     )
   }
+  if (pick?.m === 'o' && !left && o.plan.cap?.[i] != null && p.has(c, i, 'o', c) > got) return (
+    <div><h2 className="text-lg leading-snug font-semibold">{l.crop} from {names(pick.a)}</h2><p className="text-sm text-muted-foreground">{kg(need)}, through {here}.</p><Button variant="outline" className="mt-4" onClick={() => choose(id, i, null)}>Use {here}’s {crop} instead</Button></div>
+  )
   return (
     <div>
       <h2 className="text-lg leading-snug font-semibold">{l.crop}: {kg(need)} missing</h2>

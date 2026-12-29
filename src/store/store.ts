@@ -83,6 +83,8 @@ function bestCentre(d: Data, o: Order): CentreId {
 export const placeOrder = () => { let id = ''; mut((d) => { id = placeInto(d) }); return id }
 /** Anyone on the order can write to everyone else on it. */
 export const everyoneSays = (id: string, from: Msg['from'], text: string) => mut((d) => tell(d, d.orders[id], from, text))
+/** Reading takes no time, so the clock stands still. */
+export const markRead = (key: string, n: number) => { const read = now().read ?? {}; if ((read[key] ?? 0) < n) useApp.setState({ read: { ...read, [key]: n } }) }
 export const buyerSays = (id: string, text: string) => mut((d) => toBuyer(d, d.orders[id], 'buyer', text))
 export const buyerAnswers = (id: string, ans: BuyerAnswer, more: { altDay?: number; swap?: Crop } = {}) => mut((d) => {
   const o = d.orders[id], p = planOf(d, id); o.plan.ans = ans; Object.assign(o.plan, more)

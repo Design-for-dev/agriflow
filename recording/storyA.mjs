@@ -1,7 +1,7 @@
 import { open } from './lib.mjs'
 const h = await open(), { p } = h, s = h.step
 await s('order', async () => { await h.go('/buyer/delivery'); await h.click('Place order'); await h.has('Order placed') })
-await s('meera', async () => { await h.go('/co-op/orders/1054'); await h.has('15 kg missing'); await h.click('Bring from another centre'); await h.exact('Start collection'); await h.dialog('Start collection'); await h.shot('A1') })
+await s('meera', async () => { await h.go('/co-op/orders/1054'); await h.has('Choose a main centre'); await p.locator('.bg-map > button:has-text("Mhasrul")').click(); await h.wait(450); await h.dialog('Use as main centre'); await h.wait(450); await h.has('15 kg missing'); await p.locator('.bg-map > button:has-text("Ozar")').click(); await h.wait(450); await h.dialog('Bring 15 kg from here'); await h.wait(300); await h.exact('Start collection'); await h.dialog('Start collection'); await h.shot('A1') })
 await s('farah', async () => { await h.go('/centre/requests/1054'); await h.click('Accept and ask farms'); await h.wait(9000); await h.shot('A2') })
 await s('call', async () => { await h.exact('Call', 0); await h.wait(500); await h.shot('A3', false); await h.dialog('Yes,'); })
 await s('call2', async () => { const n = await p.locator('button:text-is("Call"):visible').count(); console.log('still to call', n); for (let i = 0; i < n; i++) { await h.exact('Call', 0); await h.dialog('Yes,') } await h.shot('A4'); await h.has('Confirmed') })

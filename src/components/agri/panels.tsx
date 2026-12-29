@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -8,12 +8,14 @@ import { cn } from '@/lib/utils'
 
 /** Look at details without leaving: from the right on a laptop, from the bottom on a phone. */
 export function Details({ open, onClose, title, sub, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
-  const phone = useIsMobile()
+  const phone = useIsMobile(), from = useRef<HTMLElement | null>(null)
+  // Closing puts the focus back on what opened the panel
+  const focus = { onOpenAutoFocus: () => { from.current = document.activeElement as HTMLElement | null }, onCloseAutoFocus: (e: Event) => { e.preventDefault(); from.current?.focus({ preventScroll: true }) } }
   if (phone) return (
-    <Drawer open={open} onOpenChange={(o) => !o && onClose()}><DrawerContent aria-describedby={undefined}><DrawerHeader className="text-left"><DrawerTitle className="text-lg font-semibold">{title}</DrawerTitle>{sub && <DrawerDescription>{sub}</DrawerDescription>}</DrawerHeader><div className="scroll-quiet overflow-y-auto px-4 pb-6">{children}</div>{footer && <DrawerFooter className="border-t">{footer}</DrawerFooter>}</DrawerContent></Drawer>
+    <Drawer open={open} onOpenChange={(o) => !o && onClose()}><DrawerContent {...focus} aria-describedby={undefined}><DrawerHeader className="text-left"><DrawerTitle className="text-lg font-semibold">{title}</DrawerTitle>{sub && <DrawerDescription>{sub}</DrawerDescription>}</DrawerHeader><div className="scroll-quiet overflow-y-auto px-4 pb-6">{children}</div>{footer && <DrawerFooter className="border-t">{footer}</DrawerFooter>}</DrawerContent></Drawer>
   )
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && onClose()}><SheetContent aria-describedby={undefined} className={cn(wide && 'data-[side=right]:sm:max-w-xl')}><SheetHeader><SheetTitle>{title}</SheetTitle>{sub && <SheetDescription>{sub}</SheetDescription>}</SheetHeader><div className="scroll-quiet flex-1 overflow-y-auto px-5 pb-6 text-[15px]">{children}</div>{footer && <SheetFooter>{footer}</SheetFooter>}</SheetContent></Sheet>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}><SheetContent {...focus} aria-describedby={undefined} className={cn(wide && 'data-[side=right]:sm:max-w-xl')}><SheetHeader><SheetTitle>{title}</SheetTitle>{sub && <SheetDescription>{sub}</SheetDescription>}</SheetHeader><div className="scroll-quiet flex-1 overflow-y-auto px-5 pb-6 text-[15px]">{children}</div>{footer && <SheetFooter>{footer}</SheetFooter>}</SheetContent></Sheet>
   )
 }
 /** For anything that can't be undone. It names the result. */

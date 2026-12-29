@@ -9,7 +9,7 @@ import { buyerAnswers, buyerSays, undoAnswer, useApp } from '@/store/store'
 import { confirmBy, etaOf, invoicesOf, isBegun, laterParts, onVan, orderKg, payDay, planOf, shorts, statusOf, stepsOf } from '@/store/derive'
 import { CropImage, DoneMark, Money, Note, Page, PageHead, Rise, Section, StatusBadge } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
-import { Everyone, Talks } from '@/components/agri/ordertalk'
+import { Messages } from '@/components/agri/ordertalk'
 import { Conversation, ReplyChoice } from '@/components/agri/talk'
 import { buyerTotal, planShown } from './shop'
 
@@ -22,6 +22,7 @@ export default function BuyerOrder() {
   return (
     <Page>
       <PageHead back={{ to: '/buyer', label: 'My orders' }} title={`Order ${id}`} badge={<StatusBadge tone={st.tone}>{st.label}</StatusBadge>} sub={`Delivery ${day(o.deliver)}, before 9 am. ${plural(o.lines.length, 'item')}, ${kg(orderKg(o))}.`}>
+        <Messages id={id} role="buyer" />
         {o.deliver === d.day && !o.signed && o.collected != null && <Button asChild><Link to={`/buyer/orders/${id}/track`}>{o.received ? 'Sign the contract' : 'Track the van'}</Link></Button>}
         {inv.length > 0 && <Button variant="outline" asChild><Link to="/buyer/invoices">{plural(inv.length, 'invoice')}</Link></Button>}
       </PageHead>
@@ -42,14 +43,12 @@ export default function BuyerOrder() {
         </div>
         <aside className="flex flex-col gap-8">
           {more.length > 0 && <section className="rounded-2xl bg-info-soft p-5"><h2 className="font-semibold">Still to come</h2><ul className="mt-2 divide-y divide-info/15">{more.map((x) => <li key={x.day} className="flex justify-between gap-3 py-2.5"><span>{day(x.day)}</span><span className="text-right font-medium">{and(x.items.map((y) => `${kg(y.kg)} ${low(y.crop)}`))}</span></li>)}</ul></section>}
-          <section><h2 className="mb-3 text-lg font-semibold">Messages</h2>{ask ? <Everyone id={id} role="buyer" /> : <Talks id={id} role="buyer" other="Only Meera" count={o.toBuyer.length}><Talk id={id} /></Talks>}</section>
           <section><h2 className="mb-2 text-lg font-semibold">Deliver to</h2><p className="flex gap-2.5"><MapPin className="mt-1 size-4 shrink-0 text-primary" aria-hidden /><span><b className="font-semibold">{place.name}</b><br />{place.address}, {place.pin}</span></p>{o.note && <p className="mt-3 rounded-xl bg-muted p-3.5 text-sm">{o.note}</p>}</section>
         </aside>
       </div>
     </Page>
   )
 }
-function Talk({ id }: { id: string }) { const d = useApp(); return <Conversation msgs={d.orders[id].toBuyer} me={['buyer']} names={{ coop: 'Meera' }} today={d.day} label="Meera" onSend={(t) => buyerSays(id, t)} empty="Write to Meera, the co-op manager, any time." /> }
 
 /** The co-op's question, with ready answers. */
 function Ask({ id }: { id: string }) {

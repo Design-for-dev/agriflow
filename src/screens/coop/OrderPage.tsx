@@ -1,19 +1,18 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { ChevronDown, MapPin, Undo2 } from 'lucide-react'
+import { ChevronRight, MapPin, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { BUYERS, CENTRES, CENTRE_IDS, CROPS, type CentreId, type Crop } from '@/data/story'
+import { BUYERS, CENTRES, CROPS, type CentreId, type Crop } from '@/data/story'
 import { and, cap, clock, day, inr, kg, list, low, plural, rel, sum, own } from '@/lib/format'
-import { acceptIdea, askBuyer, coopSays, decideReject, payItself, setDraft, setPlan, startCollection, undoReject, useApp } from '@/store/store'
+import { acceptIdea, askBuyer, decideReject, payItself, setDraft, setPlan, startCollection, undoReject, useApp } from '@/store/store'
 import { buyerOf, heldBy, isBegun, ledger, good, linesFor, loadFor, loadsOf, onVan, orderKg, orderMoney, payDay, payFarmsDay, termsOf, planOf, shorts, statusOf, stepsOf, weekOf } from '@/store/derive'
-import { Choice, CropImage, DoneMark, Face, Fold, Kg, KgStepper, Money, Page, PageHead, Pair, Panel, Section, Segments, StatusBadge, TextLink } from '@/components/agri/bits'
+import { Choice, CropImage, DoneMark, Face, Fold, Kg, KgStepper, Money, Page, PageHead, Pair, Panel, Section, StatusBadge, TextLink } from '@/components/agri/bits'
 import { OrderTimeline } from '@/components/agri/timeline'
 import { CentreMap } from '@/components/agri/map'
-import { fineCrops, planSoFar, Shortage, ShortMap, undecided } from './Shortage'
-import { Everyone } from '@/components/agri/ordertalk'
-import { Conversation } from '@/components/agri/talk'
+import { CentrePanel, fineCrops, hasMain, PlanMap, planSoFar, Shortage, undecided } from './Shortage'
+import { Messages } from '@/components/agri/ordertalk'
 import { Confirm, Details } from '@/components/agri/panels'
 import { PhotoStrip } from '@/components/agri/photo'
 import { cn } from '@/lib/utils'
@@ -27,15 +26,15 @@ export const nameOf = (c: CentreId) => `${CENTRES[c].name} centre`
 
 export default function OrderPage() {
   const { id = '' } = useParams(), d = useApp(), o = d.orders[id]
-  const [look, setLook] = useState<CentreId | null>(null), [sure, setSure] = useState(false), [checks, setChecks] = useState(false), [at, setAt] = useState(0), [stock, setStock] = useState(false)
+  const [look, setLook] = useState<CentreId | null>(null), [sure, setSure] = useState(false), [checks, setChecks] = useState(false), [at, setAt] = useState(0), [centre, setCentre] = useState<CentreId | null>(null)
   if (!o) return <Navigate to="/co-op/orders" replace />
   const p = planOf(d, id), st = statusOf(d, id), tl = stepsOf(d, id, 'coop'), m = orderMoney(d, id), B = buyerOf(o), begun = isBegun(o), s = o.plan
   const sup = s.c, v = look ?? sup, done = o.kind === 'done'
   const canPlan = !done && !begun && (o.kind === 'choose' || o.kind === 'fix' || s.c !== o.centre) && o.collected == null
   const gapsOpen = canPlan && p.short.length > 0 && (o.kind !== 'fix' || o.id !== '1042' || shorts(d, o).length > 0)
   const waiting = s.sent === 'buyer' && !s.ans, ready = p.agreed && !s.go
-  // While something is missing the map sits beside the choices, and nothing counts as planned until it is chosen
-  const choosing = gapsOpen && !waiting && !ready, open = choosing ? undecided(o, p) : [], q = open.length ? planSoFar(d, o) : p, item = p.short.includes(at) ? at : p.short[0]
+  // While the plan is open the map sits beside the choices, and nothing counts as planned until it is chosen
+  const picked = hasMain(o), moved = s.c !== o.centre, choosing = canPlan && (gapsOpen || moved || o.kind === 'choose') && !waiting && !ready, open = choosing ? undecided(o, p) : [], q = open.length ? planSoFar(d, o) : p, item: number | undefined = p.short.includes(at) ? at : p.short[0]
   const money = open.length ? { buyer: q.pay, farm: q.farm, transport: q.transportTotal, keep: q.keep, rejected: 0 } : m
   const now = whatNow()
 
@@ -56,7 +55,8 @@ export default function OrderPage() {
     if (s.ans === 'day') return { t: `${B} suggests ${day(s.altDay ?? o.deliver + 3)}`, s: 'Accept the new day, or change the plan and ask again.', tone: 'warn' }
     if (s.ans === 'swap') return { t: `${B} would like ${low(s.swap ?? '')} instead`, s: 'Accept it, or change the plan and ask again.', tone: 'warn' }
     if (waiting) return { t: `Waiting for ${B} to answer`, s: 'Nothing goes to the centres until they agree. No reply does not count as yes.', tone: 'info' }
-    if (o.kind === 'choose') return p.short.length ? { t: `${CENTRES[s.c].name} has ${p.cover(s.c)} of the ${plural(o.lines.length, 'item')}`, s: `Choose what to do about the ${and(p.short.map((i) => low(o.lines[i].crop)))}.`, tone: 'warn' } : { t: 'Choose a centre for this order', s: `${CENTRES[s.c].name} has everything ${B} needs.`, tone: 'warn' }
+    if (o.kind === 'choose' && !picked) return { t: 'Choose a main centre', s: `${CENTRES[o.centre].name} has the most, ${p.cover(o.centre)} of ${plural(o.lines.length, 'item')}.`, tone: 'warn' }
+    if (o.kind === 'choose') return p.short.length ? { t: `${CENTRES[s.c].name} is the main centre`, s: open.length ? `Choose what to do about the ${and(open.map((i) => low(o.lines[i].crop)))}.` : `Every item for ${B} has a plan.`, tone: 'warn' } : { t: `${CENTRES[s.c].name} is the main centre`, s: `It has everything ${B} needs.`, tone: 'warn' }
     if (o.kind === 'fix' && gapsOpen) return id === '1056' ? { t: 'The beans won’t be ready in time', s: `Ozar’s beans are a week late, and no other centre grows them. Agree another plan with ${B}.`, tone: 'bad' }
       : id === '1055' ? { t: 'Potatoes are 60 kg short', s: 'Sinnar lost 110 kg to rain and now has 140 kg. Choose how to cover the rest by Fri 15 Jan.', tone: 'bad' }
         : { t: `Tomatoes are ${kg(sum(shorts(d, o).map((x) => x.kg)))} short`, s: 'Farah is calling backup farms near Mhasrul. If they can’t cover it by 5 pm, choose another way.', tone: 'bad' }
@@ -66,7 +66,7 @@ export default function OrderPage() {
   }
 
   const start = () => { startCollection(id); toast.success(`Collection started for order ${id}`, { description: `${and(planOf(useApp.getState(), id).jobs.map((j) => `${CENTRES[j.centre].manager} at ${CENTRES[j.centre].name}`))} can now choose farms.` }) }
-  const next = open.includes(item) ? item : open[0]
+  const next = item != null && open.includes(item) ? item : open[0]
   const choose = () => { setAt(next); requestAnimationFrame(() => { const el = document.getElementById('cover'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.querySelector<HTMLElement>('[role=radio]')?.focus({ preventScroll: true }) }) }
   const useOther = v !== sup && canPlan ? <Button size="sm" onClick={() => { setPlan(id, (x) => { x.c = v; x.picks = {}; x.ask = {} }); setLook(null); setAt(0) }}>Use {nameOf(v)}</Button> : undefined
   const heading = <div><h2 className="text-xl font-semibold">{now.t}</h2><p className="mt-0.5 max-w-2xl text-muted-foreground">{now.s}</p>
@@ -75,11 +75,8 @@ export default function OrderPage() {
   </div>
   const farms = o.accepted && linesFor(o).length > 0 && <Section title="Farms">{(() => { const L = linesFor(o).filter((f) => f.ans !== 'no'); return <ul className="grid gap-x-10 sm:grid-cols-2">{L.map((f, i) => { const l = loadFor(d, id, f); return <li key={f.farm + f.crop + i} className="flex items-center gap-3 border-b py-3"><Face name={f.farm} /><span className="min-w-0 flex-1"><span className="block font-semibold">{f.farm}</span><span className="block text-sm text-muted-foreground">{f.crop}{f.called ? ', called as a backup' : ''}</span></span><span className="text-right"><span className="block font-semibold">{kg(l ? good(l) : f.kg)}</span><span className={cn('block text-sm', l ? l.bad ? 'text-warn' : 'text-ok' : 'text-muted-foreground')}>{l ? (l.bad ? `${kg(l.bad)} kept apart` : 'Collected') : f.ans === 'yes' ? 'Said yes' : 'Asked'}</span></span></li> })}</ul> })()}</Section>
   const fine = fineCrops(o, p)
-  // What needs no choice stays on one line. The stock bars open only when Meera wants them.
-  const rest = <div className="border-y">
-    <button type="button" aria-expanded={stock} onClick={() => { setStock(!stock); setLook(null) }} className="press focus-ring flex min-h-13 w-full items-center justify-between gap-4 rounded-md py-3 text-left active:!scale-100"><span>{fine ? <><b className="font-semibold">{cap(fine)}:</b> {CENTRES[sup].name} has enough</> : 'Stock at every centre'}</span><span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">{stock ? 'Hide stock' : 'See stock'}<ChevronDown className={cn('size-4 transition-transform duration-(--dur-base)', stock && 'rotate-180')} /></span></button>
-    <Fold open={stock} className="pb-4"><div className="flex flex-wrap items-center justify-between gap-3"><Segments label="Centres" value={v} onChange={setLook} items={CENTRE_IDS.map((c) => ({ id: c, label: CENTRES[c].name }))} />{useOther}</div><Compare id={id} c={v} used={v === sup} /></Fold>
-  </div>
+  // What needs no choice stays on one line
+  const rest = fine && <button type="button" onClick={() => setCentre(sup)} className="press focus-ring flex min-h-13 w-full items-center justify-between gap-4 rounded-md border-y py-3 text-left active:!scale-100"><span><b className="font-semibold">{cap(fine)}:</b> {CENTRES[sup].name} has enough</span><span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">See stock<ChevronRight className="size-4" /></span></button>
   const delivery = <>
     <h2 className="text-lg font-semibold">Delivery plan</h2>
     <ul className="divide-y">
@@ -101,7 +98,7 @@ export default function OrderPage() {
   const action = <>
     {open.length > 0 && <Button size="lg" variant="outline" className="mt-4 w-full" onClick={choose}>Choose a plan for the {low(o.lines[next].crop)}</Button>}
     {asks && <><Button size="lg" className="mt-4 w-full" onClick={() => { askBuyer(id); toast.success(`Sent to ${B}`, { description: 'Nothing goes to the centres until they answer.' }) }}>Ask {B}</Button><p className="mt-2 text-sm text-muted-foreground">{B} has to agree first. The stock is not set aside yet.</p></>}
-    {canPlan && !waiting && !ready && !s.ans && !open.length && !p.change && (o.kind !== 'fix' || gapsOpen) && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
+    {canPlan && !waiting && !ready && !s.ans && !open.length && !p.change && (o.kind !== 'fix' || gapsOpen || moved) && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
     {ready && <Button size="lg" className="mt-4 w-full" onClick={() => setSure(true)}>Start collection</Button>}
     {begun && !o.collected && <DoneMark className="mt-3">Collection started {rel(o.started?.day ?? d.day, d.day).toLowerCase()}</DoneMark>}
     {(waiting || s.ans === 'no' || s.ans === 'nopay' || (s.ans === 'day' && !s.accepted)) && !begun && <Button variant="outline" className="mt-4 w-full" onClick={() => setPlan(id, () => {})}>Change the plan</Button>}
@@ -109,6 +106,7 @@ export default function OrderPage() {
   return (
     <Page>
       <PageHead back={{ to: '/co-op/orders', label: 'All orders' }} title={B} badge={<StatusBadge tone={st.tone}>{st.label}</StatusBadge>} sub={<>Order {id}, {o.lines.length > 1 ? `${o.lines.length} items, ` : `${low(o.lines[0].crop)}, `}{kg(orderKg(o))}, delivery {day(o.deliver)}</>}>
+        <Messages id={id} role="coop" />
         <Button variant="outline" onClick={() => setChecks(true)}>What was ordered</Button>
         <Button variant="outline" asChild><a href={`#/co-op/orders/${id}/money`}>Money</a></Button>
       </PageHead>
@@ -117,20 +115,19 @@ export default function OrderPage() {
       {choosing ? <div className="flex flex-col gap-8">
         {heading}
         {farms}
-        <Shortage id={id} at={item} onAt={setAt} />
-        {rest}
-        <Panel className="grid gap-x-12 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <Shortage id={id} at={item} onAt={setAt} onOpen={setCentre} looking={centre} />
+        {picked && item != null && rest}
+        {picked && <Panel className="grid gap-x-12 p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div>{delivery}{message}</div>
           <div className="max-lg:mt-2 max-lg:border-t max-lg:pt-2">{sums}{action}</div>
-        </Panel>
+        </Panel>}
       </div> : <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-9 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-8">
           {heading}
           {o.rejects.length > 0 && <Rejected id={id} />}
           {gapsOpen ? <>
-            <Section title={`What ${B} gets`}>
-              {p.short.length > 1 && <Segments label="Missing items" className="mb-3" value={String(item)} onChange={(x) => setAt(Number(x))} items={p.short.map((i) => ({ id: String(i), label: o.lines[i].crop }))} />}
-              <ShortMap id={id} i={item} className="h-[330px] max-sm:h-[290px]" />
+            <Section title="The plan">
+              <PlanMap id={id} looking={centre} onOpen={setCentre} className="h-[380px] max-sm:h-[330px]" />
             </Section>
             {rest}
           </> : !done && <Section title={o.collected == null ? 'Where it comes from' : 'Where it came from'} action={useOther}>
@@ -143,7 +140,7 @@ export default function OrderPage() {
         <aside className="flex min-w-0 flex-col gap-8"><div className="lg:sticky lg:top-[calc(var(--demo-h)+1.25rem)]"><Panel className="p-5">{delivery}<div className="border-t pt-2">{sums}</div>{message}{action}</Panel></div></aside>
       </div>}
 
-      <Talk id={id} />
+      <CentrePanel id={id} k={centre} live={choosing} note={centre && NOTES[id]?.[centre] && <>{NOTES[id]![centre]} <TextLink to="/co-op/harvests">See harvests</TextLink></>} onClose={() => setCentre(null)} />
       <Details open={checks} onClose={() => setChecks(false)} title="What was ordered" sub={`${B}, ${kg(orderKg(o))} in total`} footer={<p className="text-sm text-muted-foreground">Up to {o.lines[0].tol}% small defects is fine. The centre and the collection team use the same list.</p>}>
         <ul className="divide-y">{o.lines.map((l) => <li key={l.crop} className="flex gap-3.5 py-4"><CropImage crop={l.crop} className="size-16" /><div className="flex-1"><div className="flex justify-between gap-3 font-semibold"><span>{l.crop}</span><span>{kg(l.kg)}</span></div><p className="text-sm text-muted-foreground">{list(l.checks)}. {l.size}.</p><p className="mt-1 text-sm">Buyer pays {inr(l.price)} a kg</p></div></li>)}</ul>
         <div className="border-t pt-4"><p className="flex gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{B}, {o.buyer === 'amart' ? d.places[o.place]?.address : 'Example address, Nashik district'}</p>{o.note && <p className="mt-3 text-sm">“{o.note}”</p>}</div>
@@ -234,18 +231,6 @@ function Look({ title, note, tone, children }: { title: string; note: string; to
 function AboutBuyer({ id }: { id: string }) {
   const b = BUYERS[useApp().orders[id].buyer]
   return <div className="mt-5 border-t pt-4"><h3 className="font-semibold">About {b.name}</h3><Pair k="Buys from us" v={`For ${b.since}`} className="py-1.5" /><Pair k="How much" v={b.size} className="py-1.5" /><Pair k="Paid on time" v={b.paysOnTime} className="py-1.5" /><Pair k="Rejected some produce" v={b.rejected} className="py-1.5" /><TextLink to="/co-op/buyers" className="mt-1 inline-block">Compare all buyers</TextLink></div>
-}
-function Talk({ id }: { id: string }) {
-  const d = useApp(), o = d.orders[id], B = buyerOf(o), p = planOf(d, id)
-  const cs = CENTRE_IDS.filter((c) => c === o.plan.c || o.toCentre[c]?.length || (isBegun(o) && p.jobs.some((j) => j.centre === c))).sort((a, b) => Number(b === o.plan.c) - Number(a === o.plan.c))
-  const [who, setWho] = useState<'all' | 'buyer' | CentreId>('all'), w = who !== 'buyer' && who !== 'all' && !cs.includes(who) ? 'all' : who
-  return (
-    <Section title="Messages" className="mt-10 max-w-3xl">
-      <Segments label="Messages with" value={w} onChange={setWho} items={[{ id: 'all' as const, label: 'Everyone', n: o.all.length || undefined }, { id: 'buyer' as const, label: `Only ${B}`, n: o.toBuyer.length || undefined }, ...cs.map((c) => ({ id: c, label: `Only ${CENTRES[c].manager}`, n: o.toCentre[c]?.length || undefined }))]} className="mb-4" />
-      {w === 'all' ? <Everyone id={id} role="coop" max="max-h-[26rem]" /> : <><Conversation key={w} msgs={w === 'buyer' ? o.toBuyer : o.toCentre[w] ?? []} me={['coop']} names={{ buyer: B, ...Object.fromEntries(CENTRE_IDS.map((c) => [c, `${CENTRES[c].manager}, ${CENTRES[c].name}`])) }} today={d.day} label={w === 'buyer' ? B : CENTRES[w].manager} onSend={(t) => coopSays(id, w, t)} />
-      <p className="mt-2 text-sm text-muted-foreground">{w === 'buyer' ? 'Only the buyer sees these. The centres don’t.' : `Only ${CENTRES[w].name} centre sees these. The buyer doesn’t.`}</p></>}
-    </Section>
-  )
 }
 export type { Crop }
 export { Kg }

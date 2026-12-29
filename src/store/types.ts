@@ -144,6 +144,8 @@ export interface Data {
   farmsAdded: { name: string; village: string; crops: string[]; phone: 'app' | 'basic' }[]
   signedIn: Partial<Record<Role, boolean>>
   seen: Partial<Record<Role, boolean>>
+  /** How many messages of a conversation someone has opened, by role, order and conversation */
+  read?: Record<string, number>
   /** What the demo filled in while moving to another day */
   filled: { who: string; text: string }[]
   /** Which story the demo bar is guiding */

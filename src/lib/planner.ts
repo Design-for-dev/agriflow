@@ -7,6 +7,8 @@ export type BuyerAnswer = '' | 'yes' | 'no' | 'nopay' | 'less' | 'swap' | 'day'
 export interface Pick { m: Mode; a: Record<string, number> }
 export interface PlanState {
   c: CentreId
+  /** Meera chose the main centre herself. Until then `c` is only the suggestion. */
+  main?: boolean
   /** The most the main centre gives, per item, when Meera spreads a crop over centres */
   cap?: Record<number, number>
   picks: Record<number, Pick>
